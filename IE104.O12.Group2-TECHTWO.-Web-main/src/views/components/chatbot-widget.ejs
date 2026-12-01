@@ -1,0 +1,36 @@
+<div class="ai-chatbot">
+	<button class="ai-chatbot__toggle" type="button" aria-expanded="false" aria-controls="ai-chatbot-panel">
+		<span class="material-symbols-outlined" aria-hidden="true">forum</span>
+		<span>Tư vấn AI</span>
+	</button>
+
+	<section class="ai-chatbot__panel" id="ai-chatbot-panel" aria-label="Chatbot tư vấn TECHTWO." hidden>
+		<header class="ai-chatbot__header">
+			<div>
+				<strong>Trợ lý mua sắm TECHTWO.</strong>
+				<p>Tư vấn từ danh mục shop · Gemini không bắt buộc</p>
+			</div>
+			<button class="ai-chatbot__close" type="button" aria-label="Đóng chatbot">×</button>
+		</header>
+
+		<div class="ai-chatbot__messages" role="log" aria-live="polite" aria-relevant="additions text">
+			<div class="ai-chatbot__message ai-chatbot__message--assistant">
+				<p>Xin chào! Bạn đang cần tìm sản phẩm gì, ngân sách khoảng bao nhiêu và sẽ sử dụng cho nhu cầu nào?</p>
+			</div>
+		</div>
+
+		<div class="ai-chatbot__suggestions">
+			<button type="button">Tư vấn laptop dưới 15 triệu</button>
+			<button type="button">So sánh điện thoại phù hợp</button>
+		</div>
+
+		<form class="ai-chatbot__form">
+			<textarea name="message" rows="2" maxlength="1200" placeholder="Nhập nhu cầu, ngân sách..." aria-label="Tin nhắn" required></textarea>
+			<button type="submit" aria-label="Gửi tin nhắn">
+				<span class="material-symbols-outlined" aria-hidden="true">send</span>
+			</button>
+		</form>
+		<p class="ai-chatbot__disclaimer">Chat vẫn hoạt động khi chưa cấu hình Gemini, bằng dữ liệu sản phẩm trên website. Nếu có GEMINI_API_KEY, nội dung chat sẽ được gửi tới Google Gemini. Không nhập mật khẩu hoặc thông tin nhạy cảm; AI có thể nhầm lẫn.</p>
+	</section>
+</div>
+<script defer src="/scripts/components/chatbot-widget.js?v=2"></script>

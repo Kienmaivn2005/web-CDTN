@@ -1,0 +1,328 @@
+.ai-chatbot {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 9999;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.ai-chatbot button,
+.ai-chatbot textarea {
+    font: inherit;
+}
+
+.ai-chatbot__toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    color: var(--white);
+    background: var(--primary-color-1);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ai-chatbot__toggle .material-symbols-outlined {
+    font-size: 22px;
+}
+
+.ai-chatbot__panel {
+    position: absolute;
+    right: 0;
+    bottom: 68px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: min(390px, calc(100vw - 32px));
+    height: min(620px, calc(100vh - 120px));
+    min-height: 380px;
+    overflow: hidden;
+    border: 1px solid var(--outline-gray);
+    border-radius: 16px;
+    background: var(--white);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.ai-chatbot__panel[hidden] {
+    display: none;
+}
+
+.ai-chatbot__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    color: var(--white);
+    background: var(--primary-color-1);
+}
+
+.ai-chatbot__header p {
+    margin-top: 3px;
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+.ai-chatbot__close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--white);
+    background: transparent;
+    font-size: 25px !important;
+    cursor: pointer;
+}
+
+.ai-chatbot__messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    padding: 14px;
+    background: #f7f9fc;
+}
+
+.ai-chatbot__message {
+    min-width: 0;
+    max-width: 90%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.ai-chatbot__message p + p {
+    margin-top: 8px;
+}
+
+.ai-chatbot__message--assistant {
+    align-self: flex-start;
+    background: var(--white);
+    border: 1px solid var(--outline-gray);
+}
+
+.ai-chatbot__message--user {
+    align-self: flex-end;
+    color: var(--white);
+    background: var(--primary-color-1);
+}
+
+.ai-chatbot__message--error {
+    color: #8d1b16;
+    background: #fff0ef;
+    border: 1px solid #ffd2cf;
+}
+
+.ai-chatbot__suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px 0;
+}
+
+.ai-chatbot__suggestions[hidden] {
+    display: none;
+}
+
+.ai-chatbot__suggestions button {
+    padding: 6px 9px;
+    border: 1px solid var(--primary-color-1);
+    border-radius: 16px;
+    color: var(--primary-color-1);
+    background: var(--white);
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.ai-chatbot__form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--outline-gray);
+}
+
+.ai-chatbot__form textarea {
+    flex: 1;
+    max-height: 110px;
+    resize: vertical;
+    padding: 9px 10px;
+    border: 1px solid var(--outline-gray);
+    border-radius: 10px;
+    outline-color: var(--primary-color-1);
+}
+
+.ai-chatbot__form button {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--white);
+    background: var(--primary-color-1);
+    cursor: pointer;
+}
+
+.ai-chatbot__form button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.ai-chatbot__disclaimer {
+    padding: 0 12px 9px;
+    color: #666;
+    font-size: 0.72rem;
+}
+
+.ai-chatbot__products {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+    max-width: 560px;
+}
+
+.ai-chatbot__product {
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--outline-gray);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.ai-chatbot__product-heading {
+    display: flex;
+    gap: 10px;
+}
+
+.ai-chatbot__product-image {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    object-fit: contain;
+}
+
+.ai-chatbot__product-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.ai-chatbot__product-variant {
+    margin-top: 3px;
+    color: #666;
+    font-size: 0.8rem;
+}
+
+.ai-chatbot__product-stock {
+    margin-top: 3px;
+    color: #397449;
+    font-size: 0.76rem;
+}
+
+.ai-chatbot__product-price {
+    margin-top: 5px;
+    color: #c62828;
+    font-weight: 700;
+}
+
+.ai-chatbot__product-old-price {
+    margin-left: 6px;
+    color: #777;
+    font-size: 0.78rem;
+    font-weight: 400;
+    text-decoration: line-through;
+}
+
+.ai-chatbot__product-reason {
+    margin-top: 8px;
+    font-size: 0.83rem;
+}
+
+.ai-chatbot__product h4 {
+    margin: 8px 0 3px;
+    font-size: 0.82rem;
+}
+
+.ai-chatbot__product ul {
+    padding-left: 18px;
+    font-size: 0.8rem;
+}
+
+.ai-chatbot__product-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--primary-color-1);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.ai-chatbot__comparison {
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--outline-gray);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.ai-chatbot__comparison summary {
+    color: var(--primary-color-1);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ai-chatbot__comparison-scroll {
+    overflow-x: auto;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.ai-chatbot__comparison-table {
+    width: 100%;
+    min-width: 500px;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+}
+
+.ai-chatbot__comparison-table caption {
+    padding: 4px;
+    color: #666;
+    text-align: left;
+}
+
+.ai-chatbot__comparison-table th,
+.ai-chatbot__comparison-table td {
+    padding: 6px;
+    border: 1px solid var(--outline-gray);
+    text-align: left;
+    vertical-align: top;
+}
+
+.ai-chatbot__comparison-table th {
+    background: #f7f9fc;
+}
+
+@media screen and (max-width: 40rem) {
+    .ai-chatbot {
+        right: 12px;
+        bottom: 84px;
+    }
+
+    .ai-chatbot__panel {
+        right: 0;
+        bottom: 64px;
+        width: min(390px, calc(100vw - 32px));
+        height: min(72vh, 620px);
+        min-height: 360px;
+    }
+
+    .ai-chatbot__toggle {
+        padding: 11px 14px;
+    }
+}

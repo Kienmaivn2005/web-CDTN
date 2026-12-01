@@ -1,0 +1,9 @@
+{
+  "name": "web-ban-hang-cdtn",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npm --prefix IE104.O12.Group2-TECHTWO.-Web-main start",
+    "test": "npm --prefix IE104.O12.Group2-TECHTWO.-Web-main test"
+  }
+}
