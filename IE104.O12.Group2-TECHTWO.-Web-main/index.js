@@ -20,7 +20,7 @@ app.set('views', path.join(__dirname, 'src', 'views'));
 app.set('view engine', 'ejs');
 
 // use static folder
-app.use(express.static(path.join('src', 'public')))
+app.use(express.static(path.join(__dirname, 'src', 'public')))
 
 //parse URL-encoded bodies
 app.use(bodyParser.json());
@@ -33,6 +33,10 @@ app.use(cookieParser('secret'))
 // route init
 route(app)
 
-app.listen(cfg.port, () => {
-    console.log(`Website is running at http://${cfg.host}:${cfg.port}`)
-})
+if (!process.env.VERCEL) {
+    app.listen(cfg.port, () => {
+        console.log(`Website is running at http://${cfg.host}:${cfg.port}`)
+    })
+}
+
+module.exports = app
