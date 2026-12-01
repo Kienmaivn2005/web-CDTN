@@ -128,9 +128,9 @@ general.getCates = async (req) => {
 
     return new Promise((resolve, reject) => {
         db.query(getCate, async (err, cates) => {
-            if (err) {
-                console.log(err)
-                resolve(0)
+            if (err || !Array.isArray(cates)) {
+                if (err) console.log(err)
+                return resolve([])
             }
             const promises = [];
             cates.forEach(async (cate) => {
@@ -157,7 +157,7 @@ general.getBestSellerProductsOfCates = async (category_id, limit) => {
         db.query(getBestSellerProductsOfCates, (err, bestSellerProductsOfCates) => {
             if (err) {
                 console.log(err)
-                resolve(0)
+                resolve([])
             } else {
                 resolve(bestSellerProductsOfCates)
             }
@@ -172,7 +172,7 @@ general.getOutstandingProducts = async () => {
         db.query(getOutstandingProducts, (err, outstandingProducts) => {
             if (err) {
                 console.log(err)
-                resolve(0)
+                resolve([])
             } else {
                 resolve(outstandingProducts)
             }
@@ -187,7 +187,7 @@ general.getNewProducts = async () => {
         db.query(getNewProducts, (err, newProducts) => {
             if (err) {
                 console.log(err)
-                resolve(0)
+                resolve([])
             } else {
                 resolve(newProducts)
             }
@@ -202,7 +202,7 @@ general.getDiscountProducts = async () => {
         db.query(getDiscountProducts, (err, discountProducts) => {
             if (err) {
                 console.log(err)
-                resolve(0)
+                resolve([])
             } else {
                 resolve(discountProducts)
             }
