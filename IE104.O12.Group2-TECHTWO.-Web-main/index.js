@@ -5,7 +5,6 @@ const express = require('express')
 const util = require('util')
 const app = express()
 const dotdenv = require('dotenv').config();
-const bodyParser = require('body-parser')
 const cookieParser = require('cookie-parser')
 
 // connect to db
@@ -23,9 +22,8 @@ app.set('view engine', 'ejs');
 app.use(express.static(path.join(__dirname, 'src', 'public')))
 
 //parse URL-encoded bodies
-app.use(bodyParser.json());
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }))
-app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cookieParser('secret'))
 
 //app.use('/', require('./routes/index'))

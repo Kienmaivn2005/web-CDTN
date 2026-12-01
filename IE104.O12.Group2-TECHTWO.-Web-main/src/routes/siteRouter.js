@@ -1,8 +1,6 @@
 const express = require('express')
 const router = express.Router()
 
-var parseUrl = require('body-parser')
-
 // import controller
 const siteController = require('../controllers/customer/siteController.js')
 

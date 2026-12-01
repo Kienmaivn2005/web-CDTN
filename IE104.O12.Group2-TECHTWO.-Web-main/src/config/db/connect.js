@@ -1,7 +1,4 @@
 const mysql = require('mysql2');
-const express = require('express');
-const router = express.Router();
-const bodyParser = require('body-parser');
 const dotenv = require("dotenv").config();
 
 const dbHost = (process.env.DATABASE_HOST || '').trim();
