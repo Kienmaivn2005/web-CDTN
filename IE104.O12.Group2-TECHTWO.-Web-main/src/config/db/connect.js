@@ -1,16 +1,20 @@
 const mysql = require('mysql2');
 const dotenv = require("dotenv").config();
 
-const dbHost = (process.env.DATABASE_HOST || '').trim();
+const dbHost = (process.env.DATABASE_HOST || process.env.DB_HOST || '').trim();
+const dbPort = process.env.DATABASE_PORT || process.env.DB_PORT;
+const dbUser = (process.env.DATABASE_USER || process.env.DB_USER || '').trim();
+const dbPassword = process.env.DATABASE_PASSWORD ?? process.env.DB_PASSWORD;
+const dbName = (process.env.DATABASE || process.env.DB_NAME || '').trim();
 const isLocalHost = !dbHost || dbHost === 'localhost' || dbHost === '127.0.0.1';
 const useSsl = process.env.DATABASE_SSL === 'true' || (!isLocalHost && process.env.DATABASE_SSL !== 'false');
 
 const dbConfig = {
     host: dbHost,
-    port: process.env.DATABASE_PORT ? Number(process.env.DATABASE_PORT) : 3306,
-    user: (process.env.DATABASE_USER || '').trim(),
-    password: process.env.DATABASE_PASSWORD,
-    database: (process.env.DATABASE || '').trim(),
+    port: dbPort ? Number(dbPort) : 3306,
+    user: dbUser,
+    password: dbPassword,
+    database: dbName,
     connectionLimit: 10,
     connectTimeout: 4000
 };

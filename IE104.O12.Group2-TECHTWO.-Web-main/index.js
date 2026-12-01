@@ -42,9 +42,9 @@ app.get('/health', (req, res) => {
                 ok: false,
                 error: err.code || err.message,
                 message: err.message,
-                hasHost: Boolean(process.env.DATABASE_HOST),
-                port: process.env.DATABASE_PORT || '3306',
-                hasDb: Boolean(process.env.DATABASE)
+                hasHost: Boolean(process.env.DATABASE_HOST || process.env.DB_HOST),
+                port: process.env.DATABASE_PORT || process.env.DB_PORT || '3306',
+                hasDb: Boolean(process.env.DATABASE || process.env.DB_NAME)
             })
         }
         return res.status(200).json({ ok: true, db: 'connected' })
