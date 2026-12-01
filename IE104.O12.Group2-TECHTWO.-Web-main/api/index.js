@@ -1,3 +1,8 @@
+const bufferMod = require('buffer');
+if (!bufferMod.SlowBuffer) {
+    bufferMod.SlowBuffer = bufferMod.Buffer;
+}
+
 let app;
 let loadError = null;
 

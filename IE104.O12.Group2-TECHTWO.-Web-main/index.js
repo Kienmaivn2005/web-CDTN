@@ -1,3 +1,9 @@
+// Polyfill SlowBuffer for Node 24/25+ compatibility (used by buffer-equal-constant-time in jsonwebtoken)
+const bufferMod = require('buffer');
+if (!bufferMod.SlowBuffer) {
+    bufferMod.SlowBuffer = bufferMod.Buffer;
+}
+
 // import lib
 const ejs = require('ejs');
 const path = require('path')
