@@ -7,21 +7,26 @@ const siteController = () => { }
 
 // [GET] /
 siteController.index = async (req, res) => {
-    let header_user = await index.header_user(req)
-    let header = await index.header(req)
-    let outstandingProducts = await general.getOutstandingProducts(req)
-    let newProducts = await general.getNewProducts(req)
-    let discountProducts = await general.getDiscountProducts(req)
-    let formatFunction = await general.formatFunction()
+    try {
+        let header_user = await index.header_user(req)
+        let header = await index.header(req)
+        let outstandingProducts = await general.getOutstandingProducts(req)
+        let newProducts = await general.getNewProducts(req)
+        let discountProducts = await general.getDiscountProducts(req)
+        let formatFunction = await general.formatFunction()
 
-    res.status(200).render('./pages/site/index', {
-        header: header,
-        user: header_user,
-        outstandingProducts: outstandingProducts,
-        newProducts: newProducts,
-        discountProducts: discountProducts,
-        formatFunction: formatFunction,
-    })
+        res.status(200).render('./pages/site/index', {
+            header: header,
+            user: header_user,
+            outstandingProducts: outstandingProducts,
+            newProducts: newProducts,
+            discountProducts: discountProducts,
+            formatFunction: formatFunction,
+        })
+    } catch (err) {
+        console.error('Error in siteController.index:', err)
+        res.status(500).send(`Server error: ${err.code || err.message}`)
+    }
 }
 
 //[GET] /about-us

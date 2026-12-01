@@ -1,19 +1,24 @@
-const mysql = require('mysql');
+const mysql = require('mysql2');
 const express = require('express');
 const router = express.Router();
 const bodyParser = require('body-parser');
 const dotenv = require("dotenv").config();
 
+const dbHost = (process.env.DATABASE_HOST || '').trim();
+const isLocalHost = !dbHost || dbHost === 'localhost' || dbHost === '127.0.0.1';
+const useSsl = process.env.DATABASE_SSL === 'true' || (!isLocalHost && process.env.DATABASE_SSL !== 'false');
+
 const dbConfig = {
-    host: process.env.DATABASE_HOST,
+    host: dbHost,
     port: process.env.DATABASE_PORT ? Number(process.env.DATABASE_PORT) : 3306,
-    user: process.env.DATABASE_USER,
+    user: (process.env.DATABASE_USER || '').trim(),
     password: process.env.DATABASE_PASSWORD,
-    database: process.env.DATABASE,
-    connectionLimit: 10
+    database: (process.env.DATABASE || '').trim(),
+    connectionLimit: 10,
+    connectTimeout: 10000
 };
 
-if (process.env.DATABASE_SSL === 'true') {
+if (useSsl) {
     dbConfig.ssl = { rejectUnauthorized: false };
 }
 
