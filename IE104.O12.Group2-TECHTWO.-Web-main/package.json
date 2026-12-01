@@ -1,6 +1,9 @@
 {
   "name": "ie104.o12.group2",
   "version": "1.0.0",
+  "engines": {
+    "node": "20.x"
+  },
   "main": "index.js",
   "scripts": {
     "test": "node --test",
