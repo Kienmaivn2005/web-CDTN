@@ -5,7 +5,8 @@ const dbHost = (process.env.DATABASE_HOST || process.env.DB_HOST || '').trim();
 const dbPort = process.env.DATABASE_PORT || process.env.DB_PORT;
 const dbUser = (process.env.DATABASE_USER || process.env.DB_USER || '').trim();
 const dbPassword = process.env.DATABASE_PASSWORD ?? process.env.DB_PASSWORD;
-const dbName = (process.env.DATABASE || process.env.DB_NAME || '').trim();
+const rawDbName = (process.env.DATABASE || process.env.DB_NAME || '').trim();
+const dbName = (dbHost.includes('tidbcloud.com') && (!rawDbName || rawDbName === 'sys')) ? 'ie104_group2' : rawDbName;
 const isLocalHost = !dbHost || dbHost === 'localhost' || dbHost === '127.0.0.1';
 const useSsl = process.env.DATABASE_SSL === 'true' || (!isLocalHost && process.env.DATABASE_SSL !== 'false');
 
@@ -24,6 +25,10 @@ if (useSsl) {
 }
 
 const db = mysql.createPool(dbConfig);
+
+db.on('connection', (connection) => {
+    connection.query("SET SESSION sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))");
+});
 
 if (!process.env.VERCEL) {
     db.getConnection(function (err, connection) {
