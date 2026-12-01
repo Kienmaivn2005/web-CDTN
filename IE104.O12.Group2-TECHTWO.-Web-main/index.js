@@ -11,6 +11,9 @@ const express = require('express')
 const util = require('util')
 const app = express()
 const dotdenv = require('dotenv').config();
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'techtwo_default_jwt_secret_key_change_in_prod';
+process.env.JWT_EXPIRES = process.env.JWT_EXPIRES || '7d';
+process.env.JWT_COOKIE_EXPIRES = process.env.JWT_COOKIE_EXPIRES || '7';
 const cookieParser = require('cookie-parser')
 
 // connect to db
