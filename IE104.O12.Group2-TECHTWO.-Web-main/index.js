@@ -30,8 +30,30 @@ app.use(cookieParser('secret'))
 
 //app.use('/', require('./routes/index'))
 
+// health check
+app.get('/health', (req, res) => {
+    db.query('SELECT 1 AS ok', (err) => {
+        if (err) {
+            return res.status(500).json({
+                ok: false,
+                error: err.code || err.message,
+                message: err.message,
+                hasHost: Boolean(process.env.DATABASE_HOST),
+                port: process.env.DATABASE_PORT || '3306',
+                hasDb: Boolean(process.env.DATABASE)
+            })
+        }
+        return res.status(200).json({ ok: true, db: 'connected' })
+    })
+})
+
 // route init
 route(app)
+
+app.use((err, req, res, next) => {
+    console.error('Unhandled Express error:', err)
+    res.status(500).send(`Server error: ${err.code || err.message}`)
+})
 
 if (!process.env.VERCEL) {
     app.listen(cfg.port, () => {

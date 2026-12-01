@@ -15,7 +15,7 @@ const dbConfig = {
     password: process.env.DATABASE_PASSWORD,
     database: (process.env.DATABASE || '').trim(),
     connectionLimit: 10,
-    connectTimeout: 10000
+    connectTimeout: 4000
 };
 
 if (useSsl) {
