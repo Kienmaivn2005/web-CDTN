@@ -47,6 +47,22 @@ app.get('/health', (req, res) => {
                 hasDb: Boolean(process.env.DATABASE || process.env.DB_NAME)
             })
         }
+        if (req.query.detail === '1') {
+            db.query('SELECT COUNT(*) AS cnt FROM products', (e1, r1) => {
+                db.query('SELECT * FROM view_products_resume LIMIT 1', (e2, r2) => {
+                    db.query('SELECT categories.*, COUNT(product_id) AS category_count FROM categories LEFT JOIN products ON products.category_id = categories.category_id AND category_is_display = 1 GROUP by category_id', (e3, r3) => {
+                        return res.status(200).json({
+                            ok: true,
+                            db: 'connected',
+                            productsCount: e1 ? (e1.code || e1.message) : r1[0].cnt,
+                            viewResume: e2 ? (e2.code || e2.message) : r2.length,
+                            catesQuery: e3 ? (e3.code || e3.message) : r3.length
+                        })
+                    })
+                })
+            })
+            return
+        }
         return res.status(200).json({ ok: true, db: 'connected' })
     })
 })
