@@ -21,6 +21,10 @@ function getCached(key, fetcher) {
     });
 }
 
+general.clearCache = function () {
+    memoryCache.clear();
+}
+
 // Hàm xử lý datetỉme ---> Thứ x, ngày x tháng x năm x
 general.toXDDMMYYYY = function (datetime) {
     let day = ''

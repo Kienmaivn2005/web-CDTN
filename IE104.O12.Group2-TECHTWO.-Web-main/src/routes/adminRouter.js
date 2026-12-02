@@ -5,6 +5,7 @@ const router = express.Router();
 const authAdminController = require('../controllers/admin/authAdminController.js')
 const dashboardAdminController = require('../controllers/admin/dashboardAdminController.js')
 const cateAdminController = require('../controllers/admin/cateAdminController.js')
+const orderAdminController = require('../controllers/admin/orderAdminController.js')
 
 // import middleware
 const adminMiddleware = require('../middleware/adminMiddleware.js')
@@ -21,10 +22,18 @@ router.get('/', adminMiddleware.isLoggedIn, dashboardAdminController.getDashboar
 
 // admin cate management
 router.get('/categories_admin/add', adminMiddleware.isLoggedIn, cateAdminController.addCategories)
+router.post('/categories_admin/add', adminMiddleware.isLoggedIn, cateAdminController.postAddCategory)
+router.post('/categories_admin/delete/:id', adminMiddleware.isLoggedIn, cateAdminController.deleteCategory)
 router.get('/categories_admin', adminMiddleware.isLoggedIn, cateAdminController.getCategories)
 
 // admin product management
 router.get('/products_admin/add', adminMiddleware.isLoggedIn, cateAdminController.addProducts)
+router.post('/products_admin/add', adminMiddleware.isLoggedIn, cateAdminController.postAddProduct)
+router.post('/products_admin/delete/:id', adminMiddleware.isLoggedIn, cateAdminController.deleteProduct)
 router.get('/products_admin', adminMiddleware.isLoggedIn, cateAdminController.getProducts)
+
+// admin order management
+router.get('/orders_admin', adminMiddleware.isLoggedIn, orderAdminController.getOrders)
+router.post('/orders_admin/update-status', adminMiddleware.isLoggedIn, orderAdminController.updateOrderStatus)
 
 module.exports = router
