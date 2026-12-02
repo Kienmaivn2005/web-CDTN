@@ -210,6 +210,7 @@ orderController.cancelOrder = async (req, res) => {
 
 // [GET] /order/payment-status?order_id=...
 orderController.paymentStatus = async (req, res) => {
+	res.set('Cache-Control', 'no-store')
 	try {
 		const orderId = Number(req.query.order_id)
 		if (!orderId) {

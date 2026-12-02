@@ -24,21 +24,25 @@ document.addEventListener("DOMContentLoaded", function () {
 		});
 	}
 
-	// Poll SePay payment confirmation every 3 seconds
+	// Poll SePay payment confirmation every 3 seconds; only switch state when paid === true
 	const statusEl = document.getElementById("purchase-status");
+	const payBoxEl = document.querySelector(".pay_box");
 	if (statusEl) {
 		const orderId = statusEl.getAttribute("data-order-id");
 		const markPaidUI = function () {
-			statusEl.textContent = "Đơn hàng đã được thanh toán thành công!";
+			statusEl.textContent = "Thanh toán thành công! Đơn hàng của bạn đang được xử lý.";
 			statusEl.style.backgroundColor = "#e6f9ee";
 			statusEl.style.color = "#0f8a43";
 			statusEl.style.borderColor = "#0f8a43";
-			const hint = document.getElementById("pay-use-hint");
-			if (hint) {
-				hint.textContent = "Thanh toán đã được xác nhận tự động qua SePay. Đang chuyển đến đơn hàng của bạn...";
+			if (payBoxEl) {
+				payBoxEl.innerHTML =
+					'<div style="padding:24px;text-align:center;">' +
+					'<p style="font-size:18px;font-weight:700;color:#0f8a43;margin-bottom:8px;">Thanh toán thành công!</p>' +
+					'<p style="color:#333;">Đơn hàng <strong>#DH00' + orderId + '</strong> của bạn đang được xử lý.</p>' +
+					'</div>';
 			}
 			if (btnHomePage) {
-				btnHomePage.textContent = "Xem đơn hàng";
+				btnHomePage.textContent = "Xem chi tiết đơn hàng";
 				btnHomePage.onclick = function () {
 					window.location.href = "/account/purchase/" + orderId;
 				};
@@ -49,15 +53,14 @@ document.addEventListener("DOMContentLoaded", function () {
 			markPaidUI();
 		} else if (orderId) {
 			const timer = setInterval(function () {
-				fetch("/order/payment-status?order_id=" + encodeURIComponent(orderId))
+				fetch("/order/payment-status?order_id=" + encodeURIComponent(orderId), {
+					cache: "no-store"
+				})
 					.then(function (r) { return r.ok ? r.json() : null; })
 					.then(function (data) {
-						if (data && data.order_is_paid) {
+						if (data && data.ok === true && data.order_is_paid === true) {
 							clearInterval(timer);
 							markPaidUI();
-							setTimeout(function () {
-								window.location.href = "/account/purchase/" + orderId;
-							}, 2000);
 						}
 					})
 					.catch(function () { });
