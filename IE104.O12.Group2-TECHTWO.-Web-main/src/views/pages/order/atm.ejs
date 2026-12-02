@@ -55,108 +55,52 @@
 					</div>
 				</div>
 
-				<div class="purchase-status">Đơn hàng chưa được thanh toán</div>
+				<div class="purchase-status" id="purchase-status" data-order-id="<%= purchase.order_id %>" data-paid="<%= purchase.order_is_paid ? '1' : '0' %>">
+					<%= purchase.order_is_paid ? 'Đơn hàng đã được thanh toán thành công!' : 'Đơn hàng chưa được thanh toán (Đang chờ chuyển khoản...)' %>
+				</div>
 
-				<h4>Hình thức thanh toán: Chuyển khoản ngân hàng</h4>
+				<h4>Hình thức thanh toán: Chuyển khoản ngân hàng VietQR (SePay)</h4>
 
 				<div class="pay_box">
 					<div class="pay_bank_frame">
 						<div class="pay_bank" id="bank-vietcombank">
-							<img src="/imgs/transaction/Logo-Vietcombank.webp" alt="Vietcombank" id="btn-vietcombank">
-						</div>
-						<div class="pay_bank" id="bank-bidv">
-							<img src="/imgs/transaction/Logo-BIDV.webp" alt="BIDV" id="btn-bidv">
+							<img src="/imgs/transaction/Logo-Vietcombank.webp" alt="<%= sepay.bankCode %>" id="btn-vietcombank">
 						</div>
 					</div>
 					<div class="pay_info" id="pay_info-vietcombank">
 						<div class="pay_info_frame">
 							<div class="pay_frame1">Ngân hàng:</div>
-							<div class="pay_frame2">
-								Vietcombank - NHTMCP Ngoại thương Việt Nam
-							</div>
+							<div class="pay_frame2"><%= sepay.bankName %></div>
 						</div>
 						<div class="pay_info_frame">
 							<div class="pay_frame1">Số tài khoản:</div>
-							<div class="pay_frame2">9964850620</div>
+							<div class="pay_frame2">
+								<strong id="sepay-acc"><%= sepay.bankAcc %></strong>
+								<button type="button" class="copy-btn" data-copy="<%= sepay.bankAcc %>" style="margin-left:8px;padding:2px 8px;cursor:pointer;">Sao chép</button>
+							</div>
 						</div>
 						<div class="pay_info_frame">
 							<div class="pay_frame1">Thụ hưởng:</div>
-							<div class="pay_frame2">Công ty cổ phần TECHTWO</div>
-						</div>
-						<div class="pay_info_frame">
-							<div class="pay_frame1">Chi nhánh:</div>
-							<div class="pay_frame2">CN Đông Sài Gòn</div>
+							<div class="pay_frame2"><%= sepay.accName %></div>
 						</div>
 						<div class="pay_info_frame">
 							<div class="pay_frame1">Nội dung chuyển khoản:</div>
 							<div class="pay_frame2">
-								<strong>DH00<%=purchase.order_id%></strong>
+								<strong id="sepay-des"><%= sepay.transferContent %></strong>
+								<button type="button" class="copy-btn" data-copy="<%= sepay.transferContent %>" style="margin-left:8px;padding:2px 8px;cursor:pointer;">Sao chép</button>
 							</div>
 						</div>
 						<div class="pay_info_frame">
 							<div class="pay_frame1">Số tiền:</div>
 							<div class="pay_frame2">
-								<strong>
-									<% if (purchase.order_details.length > 0) { %>
-									<% let totalAmount = 0; %>
-									<% purchase.order_details.forEach(detail => { %>
-									<% totalAmount += detail.order_detail_price_after; %>
-									<% }); %>
-									<%= formatFunction.toCurrency(totalAmount) %>
-									<% } %>
-								</strong>
+								<strong><%= formatFunction.toCurrency(sepay.totalAmount) %></strong>
 							</div>
 						</div>
 						<div class="pay_qr">
-							<img src="/imgs/transaction/vietcombank-qr.png" alt="Bank_QR">
+							<img src="<%= sepay.qrUrl %>" alt="SePay VietQR" style="max-width:260px;border-radius:8px;">
 						</div>
-						<div class="pay_use">
-							Dùng ứng dụng ngân hàng để quét mã QR chuyển khoản
-						</div>
-					</div>
-					<div class="pay_info" id="pay_info-bidv">
-						<div class="pay_info_frame">
-							<div class="pay_frame1">Ngân hàng:</div>
-							<div class="pay_frame2">
-								BIDV - NHTMCP Đầu tư và Phát triển Việt Nam
-							</div>
-						</div>
-						<div class="pay_info_frame">
-							<div class="pay_frame1">Số tài khoản:</div>
-							<div class="pay_frame2">3149235259</div>
-						</div>
-						<div class="pay_info_frame">
-							<div class="pay_frame1">Thụ hưởng:</div>
-							<div class="pay_frame2">Công ty cổ phần TECHTWO</div>
-						</div>
-						<div class="pay_info_frame">
-							<div class="pay_frame1">Chi nhánh:</div>
-							<div class="pay_frame2">CN Đông Sài Gòn</div>
-						</div>
-						<div class="pay_info_frame">
-							<div class="pay_frame1">Nội dung chuyển khoản:</div>
-							<div class="pay_frame2">
-								<strong>DH00<%=purchase.order_id%></strong>
-							</div>
-						</div>
-						<div class="pay_info_frame">
-							<div class="pay_frame1">Số tiền:</div>
-							<div class="pay_frame2">
-								<strong>
-									<% if (purchase.order_details.length > 0) { %>
-									<% let totalAmount = 0; %>
-									<% purchase.order_details.forEach(detail => { %> <% totalAmount += detail.order_detail_price_after; %>
-									<% }); %>
-									<%= formatFunction.toCurrency(totalAmount) %>
-									<% } %>
-								</strong>
-							</div>
-						</div>
-						<div class="pay_qr">
-							<img src="/imgs/transaction/bidv-qr.png" alt="Bank_QR">
-						</div>
-						<div class="pay_use">
-							Dùng ứng dụng ngân hàng để quét mã QR chuyển khoản
+						<div class="pay_use" id="pay-use-hint">
+							Mở app ngân hàng bất kỳ để quét mã VietQR — hệ thống tự động xác nhận sau vài giây!
 						</div>
 					</div>
 				</div>

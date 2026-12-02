@@ -156,11 +156,31 @@ orderController.payment = async (req, res) => {
 			purchase: purchase[0],
 		})
 	} else if (paying_method_id == 2) {
+		const purchaseItem = purchase[0]
+		const totalAmount = (purchaseItem && purchaseItem.order_details)
+			? purchaseItem.order_details.reduce((sum, d) => sum + Number(d.order_detail_price_after || 0), 0)
+			: 0
+		const bankCode = (process.env.SEPAY_BANK_CODE || 'VCB').trim()
+		const bankName = (process.env.SEPAY_BANK_NAME || 'Vietcombank - NHTMCP Ngoại thương Việt Nam').trim()
+		const bankAcc = (process.env.SEPAY_BANK_ACC || '9964850620').trim()
+		const accName = (process.env.SEPAY_ACC_NAME || 'Công ty cổ phần TECHTWO').trim()
+		const transferContent = `DH00${order_id}`
+		const qrUrl = `https://qr.sepay.vn/img?acc=${encodeURIComponent(bankAcc)}&bank=${encodeURIComponent(bankCode)}&amount=${totalAmount}&des=${encodeURIComponent(transferContent)}`
+
 		res.render("./pages/order/atm", {
 			header: header,
 			user: header_user,
 			formatFunction: formatFunction,
-			purchase: purchase[0],
+			purchase: purchaseItem,
+			sepay: {
+				bankCode,
+				bankName,
+				bankAcc,
+				accName,
+				totalAmount,
+				transferContent,
+				qrUrl,
+			},
 		})
 	} else if (paying_method_id == 3) {
 		res.render("./pages/order/credit", {
@@ -186,6 +206,80 @@ orderController.cancelOrder = async (req, res) => {
 			})
 		}
 	})
+}
+
+// [GET] /order/payment-status?order_id=...
+orderController.paymentStatus = async (req, res) => {
+	try {
+		const orderId = Number(req.query.order_id)
+		if (!orderId) {
+			return res.status(400).json({ ok: false, error: 'Missing order_id' })
+		}
+		const row = await order.getOrderForPayment(orderId)
+		if (!row || row.customer_id !== req.user.customer_id) {
+			return res.status(404).json({ ok: false, error: 'Order not found' })
+		}
+		return res.json({
+			ok: true,
+			order_id: row.order_id,
+			order_is_paid: Number(row.order_is_paid) === 1,
+			order_status: row.order_status,
+		})
+	} catch (err) {
+		console.error('paymentStatus error:', err)
+		return res.status(500).json({ ok: false, error: 'Server error' })
+	}
+}
+
+// [POST] /order/sepay-webhook (and /webhook/sepay)
+orderController.sepayWebhook = async (req, res) => {
+	try {
+		const expectedApiKey = (process.env.SEPAY_API_KEY || '').trim()
+		if (expectedApiKey) {
+			const authHeader = req.headers['authorization'] || ''
+			const token = authHeader.replace(/^(Apikey|Bearer)\s+/i, '').trim()
+			if (token !== expectedApiKey) {
+				return res.status(401).json({ success: false, message: 'Unauthorized' })
+			}
+		}
+
+		const payload = req.body || {}
+		if (payload.transferType && payload.transferType !== 'in') {
+			return res.status(200).json({ success: true, message: 'Ignored outgoing transfer' })
+		}
+
+		const rawText = `${payload.code || ''} ${payload.content || ''} ${payload.description || ''}`
+		const match = rawText.match(/DH0*(\d+)/i)
+		if (!match) {
+			return res.status(200).json({ success: true, message: 'No order code found in transfer content' })
+		}
+
+		const orderId = Number(match[1])
+		const existing = await order.getOrderForPayment(orderId)
+		if (!existing) {
+			return res.status(200).json({ success: true, message: `Order ${orderId} not found` })
+		}
+
+		if (Number(existing.order_is_paid) === 1) {
+			return res.status(200).json({ success: true, order_id: orderId, message: 'Already paid' })
+		}
+
+		const transferAmount = Number(payload.transferAmount || 0)
+		const expectedAmount = Number(existing.computed_total || existing.order_total_after || 0)
+		if (expectedAmount > 0 && transferAmount < expectedAmount) {
+			return res.status(200).json({
+				success: true,
+				order_id: orderId,
+				message: `Insufficient amount: received ${transferAmount}, expected ${expectedAmount}`,
+			})
+		}
+
+		await order.markOrderPaid(orderId)
+		return res.status(200).json({ success: true, order_id: orderId, message: 'Payment confirmed' })
+	} catch (err) {
+		console.error('sepayWebhook error:', err)
+		return res.status(500).json({ success: false, message: 'Internal error' })
+	}
 }
 
 module.exports = orderController

@@ -1,50 +1,67 @@
 document.addEventListener("DOMContentLoaded", function () {
-	// Mặc định hiển thị thông tin của Vietcombank
-	document.getElementById("bank-vietcombank").style.borderColor =
-		"var(--primary-color-1)";
-	document.getElementById("pay_info-vietcombank").style.display = "block";
-	document.getElementById("pay_info-bidv").style.display = "none";
+	const vcbBtn = document.getElementById("bank-vietcombank");
+	const vcbInfo = document.getElementById("pay_info-vietcombank");
+	if (vcbBtn) vcbBtn.style.borderColor = "var(--primary-color-1)";
+	if (vcbInfo) vcbInfo.style.display = "block";
 
-	// Xử lý sự kiện khi chọn Vietcombank
-	document
-		.getElementById("bank-vietcombank")
-		.addEventListener("click", function () {
-			document.getElementById("pay_info-vietcombank").style.display = "block";
-			document.getElementById("pay_info-bidv").style.display = "none";
-			document.getElementById("bank-vietcombank").style.borderColor =
-				"var(--primary-color-1)";
-			document.getElementById("bank-bidv").style.borderColor =
-				"var(--outline-gray)";
+	// Copy buttons for account number and transfer content
+	document.querySelectorAll(".copy-btn").forEach(function (btn) {
+		btn.addEventListener("click", function () {
+			const text = btn.getAttribute("data-copy");
+			if (!text) return;
+			navigator.clipboard.writeText(text).then(function () {
+				const orig = btn.textContent;
+				btn.textContent = "Đã chép!";
+				setTimeout(function () { btn.textContent = orig; }, 1500);
+			});
 		});
-
-	// Xử lý sự kiện khi chọn BIDV
-	document.getElementById("bank-bidv").addEventListener("click", function () {
-		document.getElementById("pay_info-vietcombank").style.display = "none";
-		document.getElementById("pay_info-bidv").style.display = "block";
-		document.getElementById("bank-bidv").style.borderColor =
-			"var(--primary-color-1)";
-		document.getElementById("bank-vietcombank").style.borderColor =
-			"var(--outline-gray)";
 	});
 
-	// Thêm xử lý sự kiện khi nhấn nút Xác nhận
-	document.getElementById("btn-submit").addEventListener("click", function () {
-		// Thêm logic xác nhận đơn hàng tại đây (nếu cần)
-		alert("Xác nhận đơn hàng thành công!");
-	});
-
-	// Thêm xử lý sự kiện khi nhấn nút Trở lại trang chủ
-	document
-		.getElementById("btn-home-page")
-		.addEventListener("click", function () {
-			// Chuyển hướng về trang chủ tại đây
-			window.location.href = "/";
+	const btnHomePage = document.getElementById("btn-home-page");
+	if (btnHomePage) {
+		btnHomePage.addEventListener("click", function () {
+			window.location.href = "/account/purchase?order_status=Ch%E1%BB%9D%20thanh%20to%C3%A1n";
 		});
+	}
 
+	// Poll SePay payment confirmation every 3 seconds
+	const statusEl = document.getElementById("purchase-status");
+	if (statusEl) {
+		const orderId = statusEl.getAttribute("data-order-id");
+		const markPaidUI = function () {
+			statusEl.textContent = "Đơn hàng đã được thanh toán thành công!";
+			statusEl.style.backgroundColor = "#e6f9ee";
+			statusEl.style.color = "#0f8a43";
+			statusEl.style.borderColor = "#0f8a43";
+			const hint = document.getElementById("pay-use-hint");
+			if (hint) {
+				hint.textContent = "Thanh toán đã được xác nhận tự động qua SePay. Đang chuyển đến đơn hàng của bạn...";
+			}
+			if (btnHomePage) {
+				btnHomePage.textContent = "Xem đơn hàng";
+				btnHomePage.onclick = function () {
+					window.location.href = "/account/purchase/" + orderId;
+				};
+			}
+		};
+
+		if (statusEl.getAttribute("data-paid") === "1") {
+			markPaidUI();
+		} else if (orderId) {
+			const timer = setInterval(function () {
+				fetch("/order/payment-status?order_id=" + encodeURIComponent(orderId))
+					.then(function (r) { return r.ok ? r.json() : null; })
+					.then(function (data) {
+						if (data && data.order_is_paid) {
+							clearInterval(timer);
+							markPaidUI();
+							setTimeout(function () {
+								window.location.href = "/account/purchase/" + orderId;
+							}, 2000);
+						}
+					})
+					.catch(function () { });
+			}, 3000);
+		}
+	}
 });
-
-const btnHomePage = document.querySelector("#btn-home-page");
-
-btnHomePage.addEventListener("click", function () {
-	window.location.href = "http://localhost:3000/account/purchase?order_status=Ch%E1%BB%9D%20thanh%20to%C3%A1n";
-});    

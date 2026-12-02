@@ -64,51 +64,104 @@ order.updateCart = async function (customer_id, productsUpdateCart, callback) {
     })
 }
 
-order.insertOrder = function (customer_id, orderInfo, orderDetails, callback) {
-    let insertOrder = ''
-    if (orderInfo.paying_method_id != 1) {
-        insertOrder = `INSERT INTO orders (customer_id, order_name, order_phone, order_delivery_address, order_note, paying_method_id)
-                        VALUES (${customer_id}, ? , '${orderInfo.order_phone}', ? , ? , ${orderInfo.paying_method_id})`
-    } else {
-        insertOrder = `INSERT INTO orders (customer_id, order_name, order_phone, order_delivery_address, order_note, paying_method_id, order_is_paid, order_paying_date, order_status)
-                        VALUES (${customer_id}, ? , '${orderInfo.order_phone}', ? , ? , 1, 1, ${new Date().getDate()} ,'Đang giao hàng')`
+order.insertOrder = async function (customer_id, orderInfo, orderDetails, callback) {
+    try {
+        const [{ next_id }] = await query('SELECT COALESCE(MAX(order_id), 0) + 1 AS next_id FROM orders');
+        const isPaid = orderInfo.paying_method_id == 1 ? 1 : 0;
+        const orderStatus = orderInfo.paying_method_id == 1 ? 'Đang giao hàng' : 'Chờ thanh toán';
+
+        await query(
+            `INSERT INTO orders (order_id, customer_id, order_name, order_phone, order_delivery_date, order_delivery_address, order_note, paying_method_id, order_paying_date, order_is_paid, order_status)
+             VALUES (?, ?, ?, ?, CURDATE(), ?, ?, ?, CURDATE(), ?, ?)`,
+            [
+                next_id,
+                customer_id,
+                orderInfo.order_name,
+                orderInfo.order_phone,
+                orderInfo.order_delivery_address,
+                orderInfo.order_note || '',
+                orderInfo.paying_method_id,
+                isPaid,
+                orderStatus,
+            ]
+        );
+
+        order.insertOrderDetails(next_id, orderDetails, function (error) {
+            if (error) {
+                console.log(error);
+                callback(1, 0, 0, 0);
+            } else {
+                callback(0, 1, next_id);
+            }
+        });
+    } catch (err) {
+        console.error(err);
+        callback(1, 0, 0, 0);
     }
-
-    db.query(insertOrder, [orderInfo.order_name, orderInfo.order_delivery_address, orderInfo.order_note], (err, result) => {
-        if (err) {
-            console.error(err);
-            callback(1, 0, 0, 0);
-        } else {
-            let order_id = result.insertId ?? 0;
-
-            order.insertOrderDetails(order_id, orderDetails, function (error, success) {
-                if (error) {
-                    console.log(error);
-                    callback(1, 0, 0, 0);
-                } else {
-                    callback(0, 1, order_id);
-                }
-            })
-        }
-    })
 }
 
 order.insertOrderDetails = async (order_id, orderDetails, callback) => {
-    let insertOrderDetails = `INSERT INTO order_details (order_id, product_variant_id, order_detail_quantity) 
-    VALUES (${order_id}, ${orderDetails[0].product_variant_id}, ${orderDetails[0].order_detail_quantity})`
+    try {
+        let totalBefore = 0;
+        let totalAfter = 0;
 
-    for (let i = 1; i < orderDetails.length; i++) {
-        insertOrderDetails += ` ,(${order_id}, ${orderDetails[i].product_variant_id}, ${orderDetails[i].order_detail_quantity})`
-    }
+        for (const item of orderDetails) {
+            const qty = Number(item.order_detail_quantity) || 1;
+            const variants = await query(
+                `SELECT pv.product_variant_price, vd.discount_amount
+                 FROM product_variants pv
+                 LEFT JOIN view_discounts vd ON pv.discount_id = vd.discount_id
+                 WHERE pv.product_variant_id = ?`,
+                [item.product_variant_id]
+            );
+            const unitPrice = variants[0] ? Number(variants[0].product_variant_price) : 0;
+            const discountPct = variants[0] && variants[0].discount_amount ? Number(variants[0].discount_amount) : 0;
+            const priceBefore = unitPrice * qty;
+            const priceAfter = Math.round(unitPrice * (1 - discountPct / 100)) * qty;
 
-    db.query(insertOrderDetails, (err, result) => {
-        if (err) {
-            console.log(err);
-            callback(1, 0)
-        } else {
-            callback(0, 1)
+            totalBefore += priceBefore;
+            totalAfter += priceAfter;
+
+            await query(
+                `INSERT INTO order_details (order_id, product_variant_id, order_detail_quantity, order_detail_price_before, order_detail_price_after)
+                 VALUES (?, ?, ?, ?, ?)`,
+                [order_id, item.product_variant_id, qty, priceBefore, priceAfter]
+            );
         }
-    })
+
+        await query(
+            `UPDATE orders SET order_total_before = ?, order_total_after = ? WHERE order_id = ?`,
+            [totalBefore, totalAfter, order_id]
+        );
+
+        callback(0, 1);
+    } catch (err) {
+        console.log(err);
+        callback(1, 0);
+    }
+}
+
+order.getOrderForPayment = async (order_id) => {
+    const rows = await query(
+        `SELECT o.order_id, o.customer_id, o.order_total_after, o.order_is_paid, o.order_status, o.paying_method_id,
+                COALESCE((SELECT SUM(od.order_detail_price_after) FROM order_details od WHERE od.order_id = o.order_id), o.order_total_after) AS computed_total
+         FROM orders o
+         WHERE o.order_id = ?`,
+        [order_id]
+    );
+    return rows[0] || null;
+}
+
+order.markOrderPaid = async (order_id) => {
+    const result = await query(
+        `UPDATE orders
+         SET order_is_paid = 1,
+             order_paying_date = CURDATE(),
+             order_status = CASE WHEN order_status = 'Chờ thanh toán' THEN 'Đang giao hàng' ELSE order_status END
+         WHERE order_id = ? AND order_status != 'Đã hủy'`,
+        [order_id]
+    );
+    return result.affectedRows > 0;
 }
 
 order.updateCancelOrder = async (order_id, callback) => {

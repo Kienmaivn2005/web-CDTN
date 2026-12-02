@@ -22,6 +22,7 @@ const query = util.promisify(db.query).bind(db)
 
 const cfg = require('./src/config/index')
 const route = require('./src/routes/index')
+const orderController = require('./src/controllers/customer/orderController')
 
 // set view engine
 app.set('views', path.join(__dirname, 'src', 'views'));
@@ -72,6 +73,9 @@ app.get('/health', (req, res) => {
         return res.status(200).json({ ok: true, db: 'connected' })
     })
 })
+
+// SePay webhook alias
+app.post('/webhook/sepay', orderController.sepayWebhook)
 
 // route init
 route(app)
