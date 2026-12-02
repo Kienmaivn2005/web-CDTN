@@ -17,7 +17,9 @@ const dbConfig = {
     password: dbPassword,
     database: dbName,
     connectionLimit: 10,
-    connectTimeout: 4000
+    connectTimeout: 4000,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 0
 };
 
 if (useSsl) {

@@ -52,8 +52,10 @@ index.getNoti = async (user_id) => {
 index.header_user = async (req) => {
     if (req.user) {
         let user = req.user
-        let shortCarts = await index.getShortCart(req.user.customer_id)
-        let noti = await index.getNoti(req.user.user_id)
+        const [shortCarts, noti] = await Promise.all([
+            index.getShortCart(req.user.customer_id),
+            index.getNoti(req.user.user_id),
+        ])
         let headers = {
             user,
             countCart: shortCarts.length,

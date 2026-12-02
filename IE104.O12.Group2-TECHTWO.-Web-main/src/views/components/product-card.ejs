@@ -5,7 +5,7 @@
 			<div class="badge">-<%= product.discount_amount %>%</div>
 			<% } %>
 			<div class="product-tumb">
-				<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name ?? 'NaN' %>">
+				<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name ?? 'NaN' %>" loading="lazy" decoding="async">
 			</div>
 			<div class="product-details">
 				<span class="product-catagory"><%= product.category_name ?? 'NaN'%></span>

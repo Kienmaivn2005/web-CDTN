@@ -27,8 +27,11 @@ const route = require('./src/routes/index')
 app.set('views', path.join(__dirname, 'src', 'views'));
 app.set('view engine', 'ejs');
 
-// use static folder
-app.use(express.static(path.join(__dirname, 'src', 'public')))
+// use static folder with browser & CDN caching
+app.use(express.static(path.join(__dirname, 'src', 'public'), {
+    maxAge: '7d',
+    etag: true
+}))
 
 //parse URL-encoded bodies
 app.use(express.json());

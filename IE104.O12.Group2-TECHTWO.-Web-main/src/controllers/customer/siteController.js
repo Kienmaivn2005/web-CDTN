@@ -8,12 +8,21 @@ const siteController = () => { }
 // [GET] /
 siteController.index = async (req, res) => {
     try {
-        let header_user = await index.header_user(req)
-        let header = await index.header(req)
-        let outstandingProducts = await general.getOutstandingProducts(req)
-        let newProducts = await general.getNewProducts(req)
-        let discountProducts = await general.getDiscountProducts(req)
-        let formatFunction = await general.formatFunction()
+        const [
+            header_user,
+            header,
+            outstandingProducts,
+            newProducts,
+            discountProducts,
+            formatFunction,
+        ] = await Promise.all([
+            index.header_user(req),
+            index.header(req),
+            general.getOutstandingProducts(req),
+            general.getNewProducts(req),
+            general.getDiscountProducts(req),
+            general.formatFunction(),
+        ])
 
         res.status(200).render('./pages/site/index', {
             header: header,
@@ -31,9 +40,11 @@ siteController.index = async (req, res) => {
 
 //[GET] /about-us
 siteController.aboutUs = async (req, res) => {
-    let header_user = await index.header_user(req)
-    let header = await index.header(req)
-    let formatFunction = await general.formatFunction()
+    const [header_user, header, formatFunction] = await Promise.all([
+        index.header_user(req),
+        index.header(req),
+        general.formatFunction(),
+    ])
 
     res.status(200).render('./pages/site/about-us', {
         header: header,
@@ -44,9 +55,11 @@ siteController.aboutUs = async (req, res) => {
 
 //[GET] /privacy-policy
 siteController.privacyPolicy = async (req, res) => {
-    let header_user = await index.header_user(req)
-    let header = await index.header(req)
-    let formatFunction = await general.formatFunction()
+    const [header_user, header, formatFunction] = await Promise.all([
+        index.header_user(req),
+        index.header(req),
+        general.formatFunction(),
+    ])
 
     res.status(200).render('./pages/site/privacy-policy', {
         header: header,

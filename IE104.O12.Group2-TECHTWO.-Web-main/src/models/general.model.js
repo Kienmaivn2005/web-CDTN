@@ -4,6 +4,23 @@ const query = util.promisify(db.query).bind(db)
 
 const general = function () { }
 
+// Simple in-memory TTL cache for public catalog queries (reduces repeated DB roundtrips)
+const CACHE_TTL_MS = 60 * 1000;
+const memoryCache = new Map();
+
+function getCached(key, fetcher) {
+    const entry = memoryCache.get(key);
+    if (entry && entry.expiresAt > Date.now()) {
+        return Promise.resolve(entry.data);
+    }
+    return fetcher().then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+            memoryCache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
+        }
+        return data;
+    });
+}
+
 // Hàm xử lý datetỉme ---> Thứ x, ngày x tháng x năm x
 general.toXDDMMYYYY = function (datetime) {
     let day = ''
@@ -119,32 +136,43 @@ general.getCategoryId = async (product_id) => {
 }
 
 general.getCates = async (req) => {
-    let getCate = `SELECT categories.*, COUNT(product_id) AS category_count
+    return getCached('cates_with_bestsellers', () => {
+        const getCate = `SELECT categories.*, COUNT(product_id) AS category_count
                 FROM categories LEFT JOIN products
                 ON products.category_id = categories.category_id
                 AND category_is_display = 1
-                GROUP by category_id;
-                 `
+                GROUP BY category_id;`;
 
-    return new Promise((resolve, reject) => {
-        db.query(getCate, async (err, cates) => {
-            if (err || !Array.isArray(cates)) {
-                if (err) console.log(err)
-                return resolve([])
-            }
-            const promises = [];
-            cates.forEach(async (cate) => {
-                promises.push(
-                    general.getBestSellerProductsOfCates(Number(cate.category_id), 8).then((bestSellerProducts) => {
-                        cate.bestSellerProductsOfCates = bestSellerProducts;
-                    })
-                );
+        const getAllBestSellers = `SELECT * FROM (
+                SELECT v.*, ROW_NUMBER() OVER (PARTITION BY v.category_id ORDER BY v.product_variant_is_bestseller DESC, v.product_id ASC) AS rn
+                FROM view_products_resume v
+            ) ranked WHERE ranked.rn <= 8;`;
+
+        return new Promise((resolve) => {
+            db.query(getCate, (err, cates) => {
+                if (err || !Array.isArray(cates)) {
+                    if (err) console.log(err);
+                    return resolve([]);
+                }
+                db.query(getAllBestSellers, (err2, bestSellers) => {
+                    const grouped = new Map();
+                    if (!err2 && Array.isArray(bestSellers)) {
+                        for (const item of bestSellers) {
+                            const list = grouped.get(item.category_id) || [];
+                            list.push(item);
+                            grouped.set(item.category_id, list);
+                        }
+                    } else if (err2) {
+                        console.log(err2);
+                    }
+                    for (const cate of cates) {
+                        cate.bestSellerProductsOfCates = grouped.get(cate.category_id) || [];
+                    }
+                    resolve(cates);
+                });
             });
-
-            await Promise.all(promises);
-            resolve(cates);
-        })
-    })
+        });
+    });
 }
 
 general.getBestSellerProductsOfCates = async (category_id, limit) => {
@@ -166,46 +194,52 @@ general.getBestSellerProductsOfCates = async (category_id, limit) => {
 }
 
 general.getOutstandingProducts = async () => {
-    let getOutstandingProducts = "SELECT * FROM view_products_resume ORDER BY product_view_count DESC LIMIT 0, 7"
+    return getCached('outstanding_products', () => {
+        let getOutstandingProducts = "SELECT * FROM view_products_resume ORDER BY product_view_count DESC LIMIT 0, 7"
 
-    return new Promise((resolve, reject) => {
-        db.query(getOutstandingProducts, (err, outstandingProducts) => {
-            if (err) {
-                console.log(err)
-                resolve([])
-            } else {
-                resolve(outstandingProducts)
-            }
+        return new Promise((resolve) => {
+            db.query(getOutstandingProducts, (err, outstandingProducts) => {
+                if (err) {
+                    console.log(err)
+                    resolve([])
+                } else {
+                    resolve(outstandingProducts)
+                }
+            })
         })
     })
 }
 
 general.getNewProducts = async () => {
-    let getNewProducts = "SELECT * FROM view_products_resume ORDER BY product_lastdate_added DESC"
+    return getCached('new_products', () => {
+        let getNewProducts = "SELECT * FROM view_products_resume ORDER BY product_lastdate_added DESC"
 
-    return new Promise((resolve, reject) => {
-        db.query(getNewProducts, (err, newProducts) => {
-            if (err) {
-                console.log(err)
-                resolve([])
-            } else {
-                resolve(newProducts)
-            }
+        return new Promise((resolve) => {
+            db.query(getNewProducts, (err, newProducts) => {
+                if (err) {
+                    console.log(err)
+                    resolve([])
+                } else {
+                    resolve(newProducts)
+                }
+            })
         })
     })
 }
 
 general.getDiscountProducts = async () => {
-    let getDiscountProducts = "SELECT * FROM view_product_variants WHERE discount_amount IS NOT NULL ORDER BY discount_amount DESC"
+    return getCached('discount_products', () => {
+        let getDiscountProducts = "SELECT * FROM view_product_variants WHERE discount_amount IS NOT NULL ORDER BY discount_amount DESC"
 
-    return new Promise((resolve, reject) => {
-        db.query(getDiscountProducts, (err, discountProducts) => {
-            if (err) {
-                console.log(err)
-                resolve([])
-            } else {
-                resolve(discountProducts)
-            }
+        return new Promise((resolve) => {
+            db.query(getDiscountProducts, (err, discountProducts) => {
+                if (err) {
+                    console.log(err)
+                    resolve([])
+                } else {
+                    resolve(discountProducts)
+                }
+            })
         })
     })
 }
