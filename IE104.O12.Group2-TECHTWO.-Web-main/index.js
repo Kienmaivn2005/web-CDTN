@@ -74,8 +74,8 @@ app.get('/health', (req, res) => {
     })
 })
 
-// SePay webhook alias
-app.post('/webhook/sepay', orderController.sepayWebhook)
+// SePay webhook & IPN alias
+app.all('/webhook/sepay', orderController.sepayWebhook)
 
 // route init
 route(app)

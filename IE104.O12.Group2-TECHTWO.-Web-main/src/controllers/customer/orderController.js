@@ -228,13 +228,17 @@ orderController.paymentStatus = async (req, res) => {
 	}
 }
 
-// [POST] /order/sepay-webhook (and /webhook/sepay)
+// [GET/POST] /order/sepay-webhook (and /webhook/sepay) - supports both SePay Bank Webhook & IPN
 orderController.sepayWebhook = async (req, res) => {
+	if (req.method === 'GET' || req.method === 'HEAD') {
+		return res.status(200).json({ success: true, message: 'SePay webhook & IPN endpoint ready' })
+	}
 	try {
 		const expectedApiKey = (process.env.SEPAY_API_KEY || '').trim()
 		if (expectedApiKey) {
 			const authHeader = req.headers['authorization'] || ''
-			const token = authHeader.replace(/^(Apikey|Bearer)\s+/i, '').trim()
+			const secretHeader = req.headers['x-secret-key'] || ''
+			const token = (secretHeader || authHeader.replace(/^(Apikey|Bearer)\s+/i, '')).trim()
 			if (token !== expectedApiKey) {
 				return res.status(401).json({ success: false, message: 'Unauthorized' })
 			}
@@ -244,8 +248,12 @@ orderController.sepayWebhook = async (req, res) => {
 		if (payload.transferType && payload.transferType !== 'in') {
 			return res.status(200).json({ success: true, message: 'Ignored outgoing transfer' })
 		}
+		if (payload.notification_type && payload.notification_type !== 'ORDER_PAID') {
+			return res.status(200).json({ success: true, message: `Ignored IPN type: ${payload.notification_type}` })
+		}
 
-		const rawText = `${payload.code || ''} ${payload.content || ''} ${payload.description || ''}`
+		const ipnOrderRef = payload.order && (payload.order.order_invoice_number || payload.order.order_description || '');
+		const rawText = `${payload.code || ''} ${payload.content || ''} ${payload.description || ''} ${ipnOrderRef}`
 		const match = rawText.match(/DH0*(\d+)/i)
 		if (!match) {
 			return res.status(200).json({ success: true, message: 'No order code found in transfer content' })
@@ -261,7 +269,8 @@ orderController.sepayWebhook = async (req, res) => {
 			return res.status(200).json({ success: true, order_id: orderId, message: 'Already paid' })
 		}
 
-		const transferAmount = Number(payload.transferAmount || 0)
+		const ipnAmount = (payload.transaction && payload.transaction.transaction_amount) || (payload.order && payload.order.order_amount) || 0
+		const transferAmount = Number(payload.transferAmount || ipnAmount || 0)
 		const expectedAmount = Number(existing.computed_total || existing.order_total_after || 0)
 		if (expectedAmount > 0 && transferAmount < expectedAmount) {
 			return res.status(200).json({

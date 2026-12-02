@@ -15,7 +15,7 @@ router.post('/information', authMiddleware.isLoggedIn, orderController.informati
 
 router.get('/payment', authMiddleware.isLoggedIn, orderController.payment)
 router.get('/payment-status', authMiddleware.isLoggedIn, orderController.paymentStatus)
-router.post('/sepay-webhook', orderController.sepayWebhook)
+router.all('/sepay-webhook', orderController.sepayWebhook)
 router.post('/cancel_order', authMiddleware.isLoggedIn, orderController.cancelOrder)
 
 module.exports = router;
