@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="theme-color" content="#2a7ee4">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="author" content="IE104.O12_Nhom2">
+	<meta name="description" content="<%= paymentTitle %> tại TECHTWO.">
+
+	<link rel="shortcut icon" type="image/x-icon" href="/imgs/ico-logo-blue.png">
+	<link rel="stylesheet" href="/styles/pages/order/atm.css">
+
+	<title>TECHTWO. <%= paymentTitle %></title>
+</head>
+
+<body>
+	<%- include('../../partials/header', { header: header }) %>
+	<%- include('../../partials/breadcrumb', { breadcrumbs : [{ text : 'Đặt hàng', link : '' }, { text : 'Xác nhận đơn hàng', link : '' }] }) %>
+
+	<main class="transaction-container">
+		<div class="transaction-box">
+			<div class="success">
+				<div class="success-logo">
+					<span class="material-symbols-outlined">sweep</span>
+				</div>
+				<h3 class="success-text"><strong>ĐẶT HÀNG THÀNH CÔNG</strong></h3>
+			</div>
+			<div class="inner-box">
+				<div class="thanks">
+					Cảm ơn
+					<strong> <%= user.user.user_sex === 'Nam' ? 'Anh ' + purchase.order_name : 'Chị ' + purchase.order_name %> </strong>
+					đã cho TECHTWO cơ hội được phục vụ.
+				</div>
+
+				<div class="info-order">
+					<div class="info-order__header--left">
+						<p><strong>ĐƠN HÀNG:</strong></p>
+						<p id="trans__id">#DH00<%= purchase.order_id %></p>
+					</div>
+					<div class="info-order__bill">
+						<span>- <strong>Người nhận hàng: </strong><span><%= purchase.order_name %></span></span>
+						<span>- <strong>Giao đến: </strong><span><%= purchase.order_delivery_address %></span></span>
+						<span>- <strong>Tổng tiền cần thanh toán: </strong><span><%= formatFunction.toCurrency(totalAmount) %></span></span>
+					</div>
+				</div>
+
+				<div class="purchase-status" style="background-color:#e6f9ee;color:#0f8a43;border-color:#0f8a43;">
+					Đơn hàng của bạn đang được xử lý
+				</div>
+
+				<h4>Hình thức thanh toán: <%= paymentTitle %></h4>
+				<p style="margin:12px 0 20px;color:#333;line-height:1.6;"><%= paymentMessage %></p>
+
+				<div style="display:flex;gap:12px;flex-wrap:wrap;">
+					<a href="/account/purchase/<%= purchase.order_id %>" class="btn btn--filled pri" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:10px 20px;">
+						Xem chi tiết đơn hàng
+					</a>
+					<a href="/" class="btn btn--outlined pri" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:10px 20px;">
+						Về trang chủ
+					</a>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<%- include('../../components/scrollup') %>
+	<%- include('../../partials/footer') %>
+	<%- include('../../partials/app-bar') %>
+
+	<script src="/scripts/components/scrollup.js"></script>
+	<script src="/scripts/partials/header.js"></script>
+</body>
+
+</html>

@@ -162,14 +162,7 @@ orderController.payment = async (req, res) => {
 		return { bankCode, bankName, bankAcc, accName, totalAmount, transferContent, qrUrl }
 	}
 
-	if (paying_method_id == 1) {
-		res.render("./pages/order/momo", {
-			header: header,
-			user: header_user,
-			formatFunction: formatFunction,
-			purchase: purchaseItem,
-		})
-	} else if (paying_method_id == 2) {
+	if (paying_method_id == 2) {
 		res.render("./pages/order/atm", {
 			header: header,
 			user: header_user,
@@ -177,13 +170,23 @@ orderController.payment = async (req, res) => {
 			purchase: purchaseItem,
 			sepay: buildSepayInfo(),
 		})
-	} else if (paying_method_id == 3) {
-		res.render("./pages/order/credit", {
+	} else {
+		const isStorePickup = String(paying_method_id) === '1'
+		const totalAmount = (purchaseItem && purchaseItem.order_details)
+			? purchaseItem.order_details.reduce((sum, d) => sum + Number(d.order_detail_price_after || 0), 0)
+			: 0
+		res.render("./pages/order/direct", {
 			header: header,
 			user: header_user,
 			formatFunction: formatFunction,
 			purchase: purchaseItem,
-			sepay: buildSepayInfo(),
+			totalAmount,
+			paymentTitle: isStorePickup
+				? 'Thanh toán trực tiếp tại cửa hàng'
+				: 'Thanh toán trực tiếp khi nhận hàng',
+			paymentMessage: isStorePickup
+				? 'Đơn hàng của bạn đã được ghi nhận. Vui lòng đến cửa hàng TECHTWO để nhận sản phẩm và thanh toán trực tiếp.'
+				: 'Đơn hàng của bạn đang được xử lý. Vui lòng thanh toán trực tiếp cho nhân viên giao hàng khi nhận hàng.',
 		})
 	}
 }

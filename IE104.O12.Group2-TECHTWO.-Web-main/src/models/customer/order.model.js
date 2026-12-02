@@ -67,8 +67,10 @@ order.updateCart = async function (customer_id, productsUpdateCart, callback) {
 order.insertOrder = async function (customer_id, orderInfo, orderDetails, callback) {
     try {
         const [{ next_id }] = await query('SELECT COALESCE(MAX(order_id), 0) + 1 AS next_id FROM orders');
-        const isPaid = orderInfo.paying_method_id == 1 ? 1 : 0;
-        const orderStatus = orderInfo.paying_method_id == 1 ? 'Đang giao hàng' : 'Chờ thanh toán';
+        const isPaid = 0;
+        const orderStatus = (orderInfo.paying_method_id == 1 || orderInfo.paying_method_id == 3)
+            ? 'Đang giao hàng'
+            : 'Chờ thanh toán';
 
         await query(
             `INSERT INTO orders (order_id, customer_id, order_name, order_phone, order_delivery_date, order_delivery_address, order_note, paying_method_id, order_paying_date, order_is_paid, order_status)
