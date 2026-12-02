@@ -153,9 +153,9 @@ orderController.payment = async (req, res) => {
 		const totalAmount = (purchaseItem && purchaseItem.order_details)
 			? purchaseItem.order_details.reduce((sum, d) => sum + Number(d.order_detail_price_after || 0), 0)
 			: 0
-		const bankCode = (process.env.SEPAY_BANK_CODE || 'NAB').trim()
-		const bankName = (process.env.SEPAY_BANK_NAME || 'Ngân hàng TMCP Nam Á (Nam A Bank)').trim()
-		const bankAcc = (process.env.SEPAY_BANK_ACC || '221112005').trim()
+		const bankCode = (process.env.SEPAY_BANK_CODE || 'MB').trim()
+		const bankName = (process.env.SEPAY_BANK_NAME || 'Ngân hàng TMCP Quân đội (MB Bank) (MB)').trim()
+		const bankAcc = (process.env.SEPAY_BANK_ACC || '0968372005').trim()
 		const accName = (process.env.SEPAY_ACC_NAME || 'MAI DAM THE KIEN').trim()
 		const transferContent = `DH00${order_id}`
 		const qrUrl = `https://qr.sepay.vn/img?acc=${encodeURIComponent(bankAcc)}&bank=${encodeURIComponent(bankCode)}&amount=${totalAmount}&des=${encodeURIComponent(transferContent)}`
@@ -216,11 +216,45 @@ orderController.paymentStatus = async (req, res) => {
 		if (!row || row.customer_id !== req.user.customer_id) {
 			return res.status(404).json({ ok: false, error: 'Order not found' })
 		}
+
+		let isPaid = Number(row.order_is_paid) === 1
+		let orderStatus = row.order_status
+		const expectedAmount = Number(row.computed_total || row.order_total_after || 0)
+
+		// Optional direct SePay API check when SEPAY_API_TOKEN is configured
+		const sepayToken = (process.env.SEPAY_API_TOKEN || '').trim()
+		if (!isPaid && req.query.check_api === '1' && sepayToken) {
+			try {
+				const bankAcc = (process.env.SEPAY_BANK_ACC || '0968372005').trim()
+				const apiUrl = `https://my.sepay.vn/userapi/transactions/list?account_number=${encodeURIComponent(bankAcc)}&limit=20`
+				const resp = await fetch(apiUrl, {
+					headers: { Authorization: `Bearer ${sepayToken}` }
+				})
+				if (resp.ok) {
+					const data = await resp.json()
+					const txs = Array.isArray(data.transactions) ? data.transactions : []
+					const matched = txs.find((tx) => {
+						const amt = Number(tx.amount_in || 0)
+						const content = String(tx.transaction_content || '')
+						const m = content.match(/DH0*(\d+)/i)
+						return m && Number(m[1]) === orderId && (expectedAmount <= 0 || amt >= expectedAmount)
+					})
+					if (matched) {
+						await order.markOrderPaid(orderId)
+						isPaid = true
+						orderStatus = 'Đang giao hàng'
+					}
+				}
+			} catch (apiErr) {
+				console.error('SePay API check error:', apiErr)
+			}
+		}
+
 		return res.json({
 			ok: true,
 			order_id: row.order_id,
-			order_is_paid: Number(row.order_is_paid) === 1,
-			order_status: row.order_status,
+			order_is_paid: isPaid,
+			order_status: orderStatus,
 		})
 	} catch (err) {
 		console.error('paymentStatus error:', err)

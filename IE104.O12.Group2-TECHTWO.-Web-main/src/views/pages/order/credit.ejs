@@ -59,43 +59,38 @@
 					</div>
 				</div>
 
-				<div class="purchase-status" id="purchase-status" data-order-id="<%= purchase.order_id %>" data-paid="<%= purchase.order_is_paid ? '1' : '0' %>">
+				<div class="purchase-status" id="purchase-status" data-order-id="<%= purchase.order_id %>" data-paid="<%= purchase.order_is_paid ? '1' : '0' %>" data-amount="<%= formatFunction.toCurrency(sepay.totalAmount) %>">
 					<%= purchase.order_is_paid ? 'Thanh toán thành công! Đơn hàng của bạn đang được xử lý.' : 'Đơn hàng chưa được thanh toán (Đang chờ quét mã...)' %>
 				</div>
 
-				<div class="pay_box">
-					<div class="pay_bank_frame">
-						<div class="pay_title">
-							Thanh toán qua thẻ VISA / VietQR (SePay)
+				<div class="pay_box" style="padding:20px;">
+					<h3 style="margin:0 0 6px;font-size:18px;color:#0f2942;">Chuyển khoản tới <%= sepay.accName %></h3>
+					<p style="margin:0 0 16px;color:#555;font-size:14px;">Quét mã QR bằng app ngân hàng, hệ thống sẽ tự động kiểm tra qua API</p>
+
+					<div style="text-align:center;margin:12px 0;">
+						<img src="<%= sepay.qrUrl %>" alt="VietQR MB Bank" style="max-width:250px;border-radius:10px;border:1px solid #e5e7eb;padding:6px;background:#fff;">
+						<div style="margin-top:14px;">
+							<button type="button" id="btn-check-api" style="background:#0f2d4a;color:#fff;border:none;border-radius:999px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;">Kiểm tra giao dịch qua API ngay</button>
 						</div>
-						<div class="pay_bank">
-							<img src="/imgs/transaction/visa.png" alt="Visa">
-						</div>
-						<div class="pay_bank">
-							<img src="/imgs/transaction/master.png" alt="Master Card">
-						</div>
-						<div class="pay_bank">
-							<img src="/imgs/transaction/jcb.png" alt="JCB">
-						</div>
+						<p id="api-check-msg" style="margin-top:10px;font-size:14px;font-weight:500;color:#b45309;">
+							<%= purchase.order_is_paid ? 'Thanh toán thành công! Đơn hàng của bạn đang được xử lý.' : ('Chưa ghi nhận giao dịch chuyển khoản ' + formatFunction.toCurrency(sepay.totalAmount) + ' với nội dung ' + sepay.transferContent + '.') %>
+						</p>
 					</div>
-					<div style="padding:16px 0;text-align:center;">
-						<p style="margin:6px 0;"><strong>Ngân hàng:</strong> <%= sepay.bankName %></p>
-						<p style="margin:6px 0;">
+
+					<div style="margin-top:16px;padding-top:12px;border-top:1px solid #eee;font-size:15px;line-height:1.8;color:#1f2937;">
+						<div><strong>Chủ tài khoản:</strong> <%= sepay.accName %></div>
+						<div><strong>Ngân hàng:</strong> <%= sepay.bankName %></div>
+						<div>
 							<strong>Số tài khoản:</strong> <span id="sepay-acc"><%= sepay.bankAcc %></span>
 							<button type="button" class="copy-btn" data-copy="<%= sepay.bankAcc %>" style="margin-left:8px;padding:2px 8px;cursor:pointer;">Sao chép</button>
-						</p>
-						<p style="margin:6px 0;"><strong>Chủ tài khoản:</strong> <%= sepay.accName %></p>
-						<p style="margin:6px 0;">
-							<strong>Nội dung chuyển khoản:</strong> <strong id="sepay-des"><%= sepay.transferContent %></strong>
-							<button type="button" class="copy-btn" data-copy="<%= sepay.transferContent %>" style="margin-left:8px;padding:2px 8px;cursor:pointer;">Sao chép</button>
-						</p>
-						<p style="margin:6px 0;"><strong>Số tiền:</strong> <strong><%= formatFunction.toCurrency(sepay.totalAmount) %></strong></p>
-						<div style="margin:16px auto;">
-							<img src="/imgs/transaction/namabank-visa-qr.jpg" alt="VietQR Nam A Bank" style="max-width:280px;border-radius:8px;border:1px solid #e5e7eb;">
 						</div>
-						<p id="pay-use-hint" style="color:#555;font-size:14px;">Quét mã QR để thanh toán — hệ thống tự động xác nhận qua SePay!</p>
+						<div><strong>Số tiền:</strong> <%= formatFunction.toCurrency(sepay.totalAmount) %></div>
+						<div>
+							<strong>Nội dung CK:</strong> <strong id="sepay-des"><%= sepay.transferContent %></strong>
+							<button type="button" class="copy-btn" data-copy="<%= sepay.transferContent %>" style="margin-left:8px;padding:2px 8px;cursor:pointer;">Sao chép</button>
+						</div>
 					</div>
-					<button type="button" id="btn-more" class="btn btn--outlined pri">Thanh toán sau</button>
+					<button type="button" id="btn-more" class="btn btn--outlined pri" style="margin-top:14px;">Thanh toán sau</button>
 				</div>
 			</div>
 		</div>
@@ -105,7 +100,7 @@
 	<%- include('../../partials/footer') %>
 	<%- include('../../partials/app-bar') %>
 
-	<script src="/scripts/pages/order/credit.js?v=2"></script>
+	<script src="/scripts/pages/order/credit.js?v=3"></script>
 	<script src="/scripts/partials/header.js"></script>
 
 </body>

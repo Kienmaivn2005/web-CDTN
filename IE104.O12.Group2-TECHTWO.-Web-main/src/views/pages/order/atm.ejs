@@ -99,8 +99,14 @@
 						<div class="pay_qr">
 							<img src="<%= sepay.qrUrl %>" alt="SePay VietQR" style="max-width:260px;border-radius:8px;">
 						</div>
+						<div style="text-align:center;margin:10px 0;">
+							<button type="button" id="btn-check-api" style="background:#0f2d4a;color:#fff;border:none;border-radius:999px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;">Kiểm tra giao dịch qua API ngay</button>
+							<p id="api-check-msg" style="margin-top:8px;font-size:14px;font-weight:500;color:#b45309;">
+								<%= purchase.order_is_paid ? 'Thanh toán thành công! Đơn hàng của bạn đang được xử lý.' : ('Chưa ghi nhận giao dịch chuyển khoản ' + formatFunction.toCurrency(sepay.totalAmount) + ' với nội dung ' + sepay.transferContent + '.') %>
+							</p>
+						</div>
 						<div class="pay_use" id="pay-use-hint">
-							Mở app ngân hàng bất kỳ để quét mã VietQR — hệ thống tự động xác nhận sau vài giây!
+							Quét mã QR bằng app ngân hàng, hệ thống sẽ tự động kiểm tra qua API
 						</div>
 					</div>
 				</div>
@@ -117,7 +123,7 @@
 
 	<script src="/scripts/components/scrollup.js"></script>
 	<script src="/scripts/pages/notification/promotion.js"></script>
-	<script src="/scripts/pages/order/atm.js?v=2"></script>
+	<script src="/scripts/pages/order/atm.js?v=3"></script>
 	<script src="/scripts/partials/header.js"></script>
 
 </body>
