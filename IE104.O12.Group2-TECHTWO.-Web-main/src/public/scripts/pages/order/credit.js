@@ -1,24 +1,66 @@
-// Đổi ảnh khi nhập các trường thông tin mặt sau thẻ
-function updateCardImage() {
-  var cardImage = document.querySelector(".input_right img");
-  cardImage.src = "/imgs/transaction/card_back_vi.png";
-}
+document.addEventListener("DOMContentLoaded", function () {
+	// Copy buttons for account number and transfer content
+	document.querySelectorAll(".copy-btn").forEach(function (btn) {
+		btn.addEventListener("click", function () {
+			const text = btn.getAttribute("data-copy");
+			if (!text) return;
+			navigator.clipboard.writeText(text).then(function () {
+				const orig = btn.textContent;
+				btn.textContent = "Đã chép!";
+				setTimeout(function () { btn.textContent = orig; }, 1500);
+			});
+		});
+	});
 
-// Đổi ảnh khi nhập các trường thông tin mặt trước thẻ
-function normalCardImage() {
-  var cardImage = document.querySelector(".input_right img");
-  cardImage.src = "/imgs/transaction/card_vi.png";
-}
+	const btnMore = document.getElementById("btn-more");
+	if (btnMore) {
+		btnMore.addEventListener("click", function () {
+			window.location.href = "/account/purchase?order_status=Ch%E1%BB%9D%20thanh%20to%C3%A1n";
+		});
+	}
 
-// Đổi ảnh khi nhập các trường thông tin mặt sau thẻ
-function inputInfor() {
-  var cardImage = document.querySelector(".input_right img");
-  cardImage.src = "/imgs/transaction/card_vi.png";
-}
+	// Poll SePay payment confirmation every 3 seconds; only switch state when paid === true
+	const statusEl = document.getElementById("purchase-status");
+	const payBoxEl = document.querySelector(".pay_box");
+	if (statusEl) {
+		const orderId = statusEl.getAttribute("data-order-id");
+		const markPaidUI = function () {
+			statusEl.textContent = "Thanh toán thành công! Đơn hàng của bạn đang được xử lý.";
+			statusEl.style.backgroundColor = "#e6f9ee";
+			statusEl.style.color = "#0f8a43";
+			statusEl.style.borderColor = "#0f8a43";
+			if (payBoxEl) {
+				payBoxEl.innerHTML =
+					'<div style="padding:24px;text-align:center;">' +
+					'<p style="font-size:18px;font-weight:700;color:#0f8a43;margin-bottom:8px;">Thanh toán thành công!</p>' +
+					'<p style="color:#333;">Đơn hàng <strong>#DH00' + orderId + '</strong> của bạn đang được xử lý.</p>' +
+					'</div>' +
+					'<button type="button" id="btn-view-order" class="btn btn--outlined pri">Xem chi tiết đơn hàng</button>';
+				const viewBtn = document.getElementById("btn-view-order");
+				if (viewBtn) {
+					viewBtn.addEventListener("click", function () {
+						window.location.href = "/account/purchase/" + orderId;
+					});
+				}
+			}
+		};
 
-const btnMore = document.querySelector("#btn-more");
-
-btnMore.addEventListener("click", function () {
-  window.location.href = "/account/purchase?order_status=Ch%E1%BB%9D%20thanh%20to%C3%A1n";
+		if (statusEl.getAttribute("data-paid") === "1") {
+			markPaidUI();
+		} else if (orderId) {
+			const timer = setInterval(function () {
+				fetch("/order/payment-status?order_id=" + encodeURIComponent(orderId), {
+					cache: "no-store"
+				})
+					.then(function (r) { return r.ok ? r.json() : null; })
+					.then(function (data) {
+						if (data && data.ok === true && data.order_is_paid === true) {
+							clearInterval(timer);
+							markPaidUI();
+						}
+					})
+					.catch(function () { });
+			}, 3000);
+		}
+	}
 });
-

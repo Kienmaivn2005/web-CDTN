@@ -59,12 +59,14 @@
 					</div>
 				</div>
 
-				<div class="purchase-status">Đơn hàng chưa được thanh toán</div>
+				<div class="purchase-status" id="purchase-status" data-order-id="<%= purchase.order_id %>" data-paid="<%= purchase.order_is_paid ? '1' : '0' %>">
+					<%= purchase.order_is_paid ? 'Thanh toán thành công! Đơn hàng của bạn đang được xử lý.' : 'Đơn hàng chưa được thanh toán (Đang chờ quét mã...)' %>
+				</div>
 
 				<div class="pay_box">
 					<div class="pay_bank_frame">
 						<div class="pay_title">
-							Thẻ Tín Dụng/ Ghi Nợ
+							Thanh toán qua thẻ VISA / VietQR (SePay)
 						</div>
 						<div class="pay_bank">
 							<img src="/imgs/transaction/visa.png" alt="Visa">
@@ -76,38 +78,24 @@
 							<img src="/imgs/transaction/jcb.png" alt="JCB">
 						</div>
 					</div>
-					<div class="input_frame">
-						<div class="input_left">
-							<div class="input_box--top">
-								<div class="input_title">Số thẻ<span style="color:red">*</span></div>
-								<div class="input-wrap">
-									<input id="NumberCard" type="text" placeholder="1234 5678 9101 2345" name="NumberCard" class="input-field" autocomplete="off" onclick="normalCardImage()" />
-									<div class="error"></div>
-								</div>
-							</div>
-							<div class="input_box--bot">
-								<div class="input_box--mini">
-									<div class="input_title">Tháng/Năm hết hạn<span style="color:red">*</span></div>
-									<div class="input-wrap">
-										<input id="EndDate" type="text" placeholder="MM/YY" name="EndDate" class="input-field" autocomplete="off" onclick="normalCardImage()" />
-										<div class="error"></div>
-									</div>
-								</div>
-								<div class="input_box--mini">
-									<div class="input_title">CSC<span style="color:red">*</span></div>
-									<div class="input-wrap">
-										<input id="CSC" type="text" placeholder="123" name="CSC" class="input-field" autocomplete="off" onclick="updateCardImage()" />
-										<div class="error"></div>
-									</div>
-								</div>
-							</div>
+					<div style="padding:16px 0;text-align:center;">
+						<p style="margin:6px 0;"><strong>Ngân hàng:</strong> <%= sepay.bankName %></p>
+						<p style="margin:6px 0;">
+							<strong>Số tài khoản:</strong> <span id="sepay-acc"><%= sepay.bankAcc %></span>
+							<button type="button" class="copy-btn" data-copy="<%= sepay.bankAcc %>" style="margin-left:8px;padding:2px 8px;cursor:pointer;">Sao chép</button>
+						</p>
+						<p style="margin:6px 0;"><strong>Chủ tài khoản:</strong> <%= sepay.accName %></p>
+						<p style="margin:6px 0;">
+							<strong>Nội dung chuyển khoản:</strong> <strong id="sepay-des"><%= sepay.transferContent %></strong>
+							<button type="button" class="copy-btn" data-copy="<%= sepay.transferContent %>" style="margin-left:8px;padding:2px 8px;cursor:pointer;">Sao chép</button>
+						</p>
+						<p style="margin:6px 0;"><strong>Số tiền:</strong> <strong><%= formatFunction.toCurrency(sepay.totalAmount) %></strong></p>
+						<div style="margin:16px auto;">
+							<img src="<%= sepay.qrUrl %>" alt="VietQR Nam A Bank" style="max-width:260px;border-radius:8px;border:1px solid #e5e7eb;">
 						</div>
-						<div class="input_right">
-							<img src="/imgs/transaction/card_vi.png" alt="Font of Visa Card">
-						</div>
+						<p id="pay-use-hint" style="color:#555;font-size:14px;">Quét mã QR để thanh toán — hệ thống tự động xác nhận qua SePay!</p>
 					</div>
-					<button type="submit" id="btn-submit" class="btn btn--filled pri">Xác nhận</button>
-					<button type="submit" id="btn-more" class="btn btn--outlined pri">Thanh toán sau</button>
+					<button type="button" id="btn-more" class="btn btn--outlined pri">Thanh toán sau</button>
 				</div>
 			</div>
 		</div>
@@ -117,7 +105,7 @@
 	<%- include('../../partials/footer') %>
 	<%- include('../../partials/app-bar') %>
 
-	<script src="/scripts/pages/order/credit.js"></script>
+	<script src="/scripts/pages/order/credit.js?v=2"></script>
 	<script src="/scripts/partials/header.js"></script>
 
 </body>

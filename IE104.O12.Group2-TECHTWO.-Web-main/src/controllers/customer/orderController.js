@@ -148,46 +148,42 @@ orderController.payment = async (req, res) => {
 
 	let purchase = await account.getPurchaseHistory(customer_id, 0, order_id)
 
+	const purchaseItem = purchase[0]
+	const buildSepayInfo = () => {
+		const totalAmount = (purchaseItem && purchaseItem.order_details)
+			? purchaseItem.order_details.reduce((sum, d) => sum + Number(d.order_detail_price_after || 0), 0)
+			: 0
+		const bankCode = (process.env.SEPAY_BANK_CODE || 'NAB').trim()
+		const bankName = (process.env.SEPAY_BANK_NAME || 'Ngân hàng TMCP Nam Á (Nam A Bank)').trim()
+		const bankAcc = (process.env.SEPAY_BANK_ACC || '221112005').trim()
+		const accName = (process.env.SEPAY_ACC_NAME || 'MAI DAM THE KIEN').trim()
+		const transferContent = `DH00${order_id}`
+		const qrUrl = `https://qr.sepay.vn/img?acc=${encodeURIComponent(bankAcc)}&bank=${encodeURIComponent(bankCode)}&amount=${totalAmount}&des=${encodeURIComponent(transferContent)}`
+		return { bankCode, bankName, bankAcc, accName, totalAmount, transferContent, qrUrl }
+	}
+
 	if (paying_method_id == 1) {
 		res.render("./pages/order/momo", {
 			header: header,
 			user: header_user,
 			formatFunction: formatFunction,
-			purchase: purchase[0],
+			purchase: purchaseItem,
 		})
 	} else if (paying_method_id == 2) {
-		const purchaseItem = purchase[0]
-		const totalAmount = (purchaseItem && purchaseItem.order_details)
-			? purchaseItem.order_details.reduce((sum, d) => sum + Number(d.order_detail_price_after || 0), 0)
-			: 0
-		const bankCode = (process.env.SEPAY_BANK_CODE || 'VCB').trim()
-		const bankName = (process.env.SEPAY_BANK_NAME || 'Vietcombank - NHTMCP Ngoại thương Việt Nam').trim()
-		const bankAcc = (process.env.SEPAY_BANK_ACC || '9964850620').trim()
-		const accName = (process.env.SEPAY_ACC_NAME || 'Công ty cổ phần TECHTWO').trim()
-		const transferContent = `DH00${order_id}`
-		const qrUrl = `https://qr.sepay.vn/img?acc=${encodeURIComponent(bankAcc)}&bank=${encodeURIComponent(bankCode)}&amount=${totalAmount}&des=${encodeURIComponent(transferContent)}`
-
 		res.render("./pages/order/atm", {
 			header: header,
 			user: header_user,
 			formatFunction: formatFunction,
 			purchase: purchaseItem,
-			sepay: {
-				bankCode,
-				bankName,
-				bankAcc,
-				accName,
-				totalAmount,
-				transferContent,
-				qrUrl,
-			},
+			sepay: buildSepayInfo(),
 		})
 	} else if (paying_method_id == 3) {
 		res.render("./pages/order/credit", {
 			header: header,
 			user: header_user,
 			formatFunction: formatFunction,
-			purchase: purchase[0],
+			purchase: purchaseItem,
+			sepay: buildSepayInfo(),
 		})
 	}
 }
