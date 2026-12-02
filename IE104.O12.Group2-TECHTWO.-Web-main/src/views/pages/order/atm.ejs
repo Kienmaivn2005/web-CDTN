@@ -101,7 +101,7 @@
 						</div>
 						<div style="text-align:center;margin:10px 0;">
 							<button type="button" id="btn-check-api" style="background:#0f2d4a;color:#fff;border:none;border-radius:999px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;">Kiểm tra giao dịch qua API ngay</button>
-							<p id="api-check-msg" style="margin-top:8px;font-size:14px;font-weight:500;color:#b45309;">
+							<p id="api-check-msg" style="margin-top:8px;font-size:14px;font-weight:500;color:#b45309;text-align:center;width:100%;">
 								<%= purchase.order_is_paid ? 'Thanh toán thành công! Đơn hàng của bạn đang được xử lý.' : ('Chưa ghi nhận giao dịch chuyển khoản ' + formatFunction.toCurrency(sepay.totalAmount) + ' với nội dung ' + sepay.transferContent + '.') %>
 							</p>
 						</div>
