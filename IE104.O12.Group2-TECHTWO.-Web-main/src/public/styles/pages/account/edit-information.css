@@ -73,12 +73,12 @@
 
 #userSex {
     font-size: 1rem;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Montserrat', sans-serif;
     text-indent: 4px;
 }
 
 #userBirth {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Montserrat', sans-serif;
     gap: 12px;
     padding: 0 12px 0 0;
     text-indent: 4px;
@@ -115,7 +115,7 @@ select {
     padding: 8px;
     width: 100%;
     border-radius: 8px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Montserrat', sans-serif;
 }
 
 .purchase-item__product-name {

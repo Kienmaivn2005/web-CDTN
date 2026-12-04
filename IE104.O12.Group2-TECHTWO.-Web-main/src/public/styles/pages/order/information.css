@@ -158,7 +158,7 @@ input::-webkit-calendar-picker-indicator {
     border-radius: 8px;
     border: 1px solid var(--outline-gray);
     font-size: 1rem;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Montserrat', sans-serif;
 }
 
 .pay-method__choose {

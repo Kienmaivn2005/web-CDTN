@@ -30,7 +30,7 @@ span.red-start{
 
 body,
 input {
-    font-family: "Segoe UI", sans-serif;
+    font-family: 'Montserrat', sans-serif;
 }
 
 .input-wrap input[type="number"] {
@@ -42,7 +42,7 @@ input {
     font-weight: bold;
     border: 1px solid #ccc;
     border-radius: 4px;
-    font-family: "Segoe UI", sans-serif;
+    font-family: 'Montserrat', sans-serif;
 }
 
 .input-wrap {
