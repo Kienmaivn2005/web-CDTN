@@ -4,18 +4,19 @@ const router = express.Router();
 // import controller
 const orderController = require('../controllers/customer/orderController.js')
 const authMiddleware = require('../middleware/authMiddleware.js')
+const asyncHandler = require('../middleware/asyncHandler')
 
-router.get('/cart', authMiddleware.isLoggedIn, orderController.cart)
-router.post('/cart/delete', authMiddleware.isLoggedIn, orderController.deleteCart)
-router.post('/addCart', authMiddleware.getLoggedIn, orderController.addCart)
-router.post('/updateCart', authMiddleware.getLoggedIn, orderController.updateCart)
+router.get('/cart', authMiddleware.isLoggedIn, asyncHandler(orderController.cart))
+router.post('/cart/delete', authMiddleware.isLoggedIn, asyncHandler(orderController.deleteCart))
+router.post('/addCart', authMiddleware.getLoggedIn, asyncHandler(orderController.addCart))
+router.post('/updateCart', authMiddleware.getLoggedIn, asyncHandler(orderController.updateCart))
 
-router.get('/information', authMiddleware.isLoggedIn, orderController.information)
-router.post('/information', authMiddleware.isLoggedIn, orderController.informationPost)
+router.get('/information', authMiddleware.isLoggedIn, asyncHandler(orderController.information))
+router.post('/information', authMiddleware.isLoggedIn, asyncHandler(orderController.informationPost))
 
-router.get('/payment', authMiddleware.isLoggedIn, orderController.payment)
-router.get('/payment-status', authMiddleware.isLoggedIn, orderController.paymentStatus)
-router.all('/sepay-webhook', orderController.sepayWebhook)
-router.post('/cancel_order', authMiddleware.isLoggedIn, orderController.cancelOrder)
+router.get('/payment', authMiddleware.isLoggedIn, asyncHandler(orderController.payment))
+router.get('/payment-status', authMiddleware.isLoggedIn, asyncHandler(orderController.paymentStatus))
+router.all('/sepay-webhook', asyncHandler(orderController.sepayWebhook))
+router.post('/cancel_order', authMiddleware.isLoggedIn, asyncHandler(orderController.cancelOrder))
 
 module.exports = router;

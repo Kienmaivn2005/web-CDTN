@@ -8,10 +8,18 @@ if (!bufferMod.SlowBuffer) {
 const ejs = require('ejs');
 const path = require('path')
 const express = require('express')
+const crypto = require('node:crypto')
 const util = require('util')
 const app = express()
 const dotdenv = require('dotenv').config();
-process.env.JWT_SECRET = process.env.JWT_SECRET || 'techtwo_default_jwt_secret_key_change_in_prod';
+if (process.env.VERCEL) app.set('trust proxy', 1)
+if (!process.env.JWT_SECRET) {
+    if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+        throw new Error('JWT_SECRET must be configured in production')
+    }
+    process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex')
+    console.warn('JWT_SECRET is not set; using an ephemeral development key.')
+}
 process.env.JWT_EXPIRES = process.env.JWT_EXPIRES || '7d';
 process.env.JWT_COOKIE_EXPIRES = process.env.JWT_COOKIE_EXPIRES || '7';
 const cookieParser = require('cookie-parser')
@@ -35,9 +43,9 @@ app.use(express.static(path.join(__dirname, 'src', 'public'), {
 }))
 
 //parse URL-encoded bodies
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }))
-app.use(cookieParser('secret'))
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '50kb', parameterLimit: 500 }))
+app.use(cookieParser(process.env.JWT_SECRET))
 
 //app.use('/', require('./routes/index'))
 
@@ -45,30 +53,8 @@ app.use(cookieParser('secret'))
 app.get('/health', (req, res) => {
     db.query('SELECT 1 AS ok', (err) => {
         if (err) {
-            return res.status(500).json({
-                ok: false,
-                error: err.code || err.message,
-                message: err.message,
-                hasHost: Boolean(process.env.DATABASE_HOST || process.env.DB_HOST),
-                port: process.env.DATABASE_PORT || process.env.DB_PORT || '3306',
-                hasDb: Boolean(process.env.DATABASE || process.env.DB_NAME)
-            })
-        }
-        if (req.query.detail === '1') {
-            db.query('SELECT COUNT(*) AS cnt FROM products', (e1, r1) => {
-                db.query('SELECT * FROM view_products_resume LIMIT 1', (e2, r2) => {
-                    db.query('SELECT categories.*, COUNT(product_id) AS category_count FROM categories LEFT JOIN products ON products.category_id = categories.category_id AND category_is_display = 1 GROUP by category_id', (e3, r3) => {
-                        return res.status(200).json({
-                            ok: true,
-                            db: 'connected',
-                            productsCount: e1 ? (e1.code || e1.message) : r1[0].cnt,
-                            viewResume: e2 ? (e2.code || e2.message) : r2.length,
-                            catesQuery: e3 ? (e3.code || e3.message) : r3.length
-                        })
-                    })
-                })
-            })
-            return
+            console.error('Health check database query failed:', err)
+            return res.status(503).json({ ok: false, db: 'unavailable' })
         }
         return res.status(200).json({ ok: true, db: 'connected' })
     })
@@ -82,7 +68,12 @@ route(app)
 
 app.use((err, req, res, next) => {
     console.error('Unhandled Express error:', err)
-    res.status(500).send(`Server error: ${err.code || err.message}`)
+    if (res.headersSent) return next(err)
+    if (Number(err.status) >= 400 && Number(err.status) < 500) {
+        const message = Number(err.status) === 413 ? 'Request body is too large' : 'Invalid request'
+        return res.status(Number(err.status)).json({ status: 'error', message })
+    }
+    return res.status(500).json({ status: 'error', message: 'Internal server error' })
 })
 
 if (!process.env.VERCEL) {

@@ -32,18 +32,18 @@ accountController.getEditInformation = async (req, res) => {
 
 //POST /account/edit-information
 accountController.editInformation = async (req, res) => {
-    // await account.updateInfo(req)
-
-    // res.redirect('./information')
     try {
-        await account.updateInfo(req);
-        // Nếu không có lỗi, chuyển hướng về trang information
-        res.redirect('./information');
+        await account.updateInfo(req)
+        return res.status(200).json({ status: 'success' })
     } catch (error) {
-        // Xử lý lỗi nếu cần
-        console.error('Update failed:', error);
-        // Gửi mã lỗi hoặc thông báo lỗi cho người dùng nếu cần
-        res.status(500).send('Internal Server Error');
+        if (error.status) {
+            return res.status(error.status).json({ status: 'error', error: error.message })
+        }
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ status: 'error', error: 'Số điện thoại đã được sử dụng.' })
+        }
+        console.error('Profile update failed:', error)
+        return res.status(500).json({ status: 'error', error: 'Không thể cập nhật thông tin lúc này.' })
     }
 }
 
@@ -79,6 +79,9 @@ accountController.purchaseDetail = async (req, res) => {
     let formatFunction = await general.formatFunction()
 
     let purchaseHistory = await account.getPurchaseHistory(customer_id, order_status, order_id)
+    if (!purchaseHistory.length) {
+        return res.status(404).render('./pages/site/404-error')
+    }
 
     res.render('./pages/account/purchase-detail', {
         header: header,
@@ -108,32 +111,46 @@ accountController.feedback = async (req, res) => {
 
 // [POST] /account/feedback
 accountController.sendFeedback = async (req, res) => {
-    let customer_id = req.user.customer_id
-    let order_id = req.body.order_id
-    let feedbacks = req.body.feedbacks
-    let error = false
+    const orderId = Number(req.body.order_id)
+    const feedbacks = req.body.feedbacks
+    if (!Number.isSafeInteger(orderId) || orderId < 1 ||
+        !Array.isArray(feedbacks) || !feedbacks.length || feedbacks.length > 50) {
+        return res.status(400).json({ status: 'error', message: 'Thông tin đánh giá không hợp lệ' })
+    }
 
-    feedbacks.forEach(feedback => {
-        account.insertFeedback(feedback.product_variant_id, customer_id, order_id, feedback.feedback_rate, feedback.feedback_content, function (err, success) {
-            if (err) {
-                error = true
-            }
+    const normalized = []
+    const seenVariants = new Set()
+    for (const feedback of feedbacks) {
+        const variantId = Number(feedback && feedback.product_variant_id)
+        const rate = Number(feedback && feedback.feedback_rate)
+        const content = String(feedback && feedback.feedback_content || '').trim()
+        if (!Number.isSafeInteger(variantId) || variantId < 1 ||
+            !Number.isInteger(rate) || rate < 1 || rate > 5 || content.length > 2000 ||
+            seenVariants.has(variantId)) {
+            return res.status(400).json({ status: 'error', message: 'Thông tin đánh giá không hợp lệ' })
+        }
+        seenVariants.add(variantId)
+        normalized.push({
+            product_variant_id: variantId,
+            feedback_rate: rate,
+            feedback_content: content,
         })
-    })
+    }
 
-    if (error) {
-        res.status(404).json({
-            status: 'error',
-        })
-    } else {
-        res.status(200).json({
-            status: 'success',
-        })
+    try {
+        await account.insertFeedbacks(req.user.customer_id, orderId, normalized)
+        return res.status(200).json({ status: 'success' })
+    } catch (error) {
+        if (error.status) {
+            return res.status(error.status).json({ status: 'error', message: error.message })
+        }
+        console.error('sendFeedback error:', error)
+        return res.status(500).json({ status: 'error', message: 'Không thể gửi đánh giá' })
     }
 }
 
 accountController.checkUser = async (req, res) => {
-    auth.checkPassword(req, function (err, wrong, success) {
+    account.checkPassword(req, function (err, wrong, success) {
         if (err) {
             return res.json({
                 status: 'error',

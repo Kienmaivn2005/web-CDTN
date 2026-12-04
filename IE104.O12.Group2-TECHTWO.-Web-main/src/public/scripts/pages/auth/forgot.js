@@ -72,6 +72,7 @@ toggleConfirmPasswordButton.addEventListener("click", function () {
 const resetForm = document.getElementById("form_reset");
 const form = document.getElementById("form");
 const PhoneNumber = document.getElementById("PhoneNumber");
+let otpExpiresAt = 0;
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -79,11 +80,30 @@ form.addEventListener("submit", (e) => {
 });
 
 const formOTP = document.getElementById("form_otp");
-formOTP.addEventListener("submit", (e) => {
+formOTP.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (validateInputOTP()){
+  if (!validateInputOTP()) return;
+
+  const otp = Array.from(formOTP.querySelectorAll('input[name=otp]'))
+    .map((input) => input.value)
+    .join("");
+  const message = formOTP.querySelector(".heading h6");
+  try {
+    const response = await fetch("/auth/verify-reset-otp", {
+      method: "POST",
+      body: JSON.stringify({ otp }),
+      headers: { "Content-Type": "application/json" },
+    });
+    const result = await response.json();
+    if (!response.ok || result.status !== "success") {
+      message.textContent = result.error || "Mã xác minh không hợp lệ.";
+      return;
+    }
+
     document.querySelector("#form_otp").style.display = "none";
     document.querySelector(".Step3").style.display = "block";
+  } catch (error) {
+    message.textContent = "Không thể xác minh mã lúc này. Vui lòng thử lại.";
   }
 });
 
@@ -98,7 +118,7 @@ const setError = (element, message) => {
 
 	errorDisplay.innerText = message;
 	inputControl.classList.add("error");
-	inputControl.classList.remove("error");
+	inputControl.classList.remove("success");
 };
 
 const setSuccess = (element) => {
@@ -111,7 +131,7 @@ const setSuccess = (element) => {
 };
 
 const isValidPhoneNumber = (PhoneNumber) => {
-	const re = /^[\+]?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{4,6}$/im;
+	const re = /^0\d{9}$/;
 	return re.test(String(PhoneNumber).trim());
 };
 
@@ -131,24 +151,20 @@ const validateInputPhone = () => {
   }
 
   if (isPhoneValid) {
-    const forgot = {
-      user_phone: PhoneNumber.value.trim(),
-    };
     fetch("/auth/findUser", {
       method: "POST",
-      body: JSON.stringify(forgot),
-      headers: {
-        "Content-Type": "application/json",
-      },
+      body: JSON.stringify({ user_phone: PhoneNumber.value.trim() }),
+      headers: { "Content-Type": "application/json" },
     })
-      .then((res) => res.json())
-      .then((back) => {
-        if (back.status == "notFound") {
-          setError(PhoneNumber, back.error);
-        } else if (back.status == "success") {
+      .then(async (response) => ({ response, result: await response.json() }))
+      .then(({ response, result }) => {
+        if (response.ok && result.status === "success") {
           showStep2();
+        } else {
+          setError(PhoneNumber, result.error || "Không thể gửi mã xác minh lúc này.");
         }
-      });
+      })
+      .catch(() => setError(PhoneNumber, "Không thể gửi mã xác minh lúc này."));
   }
 };
 
@@ -170,19 +186,22 @@ const validateInputOTP = () => {
 };
 
 const validateInputPass = async () => {
-  const PasswordValue = Password.value.trim();
-  const confirmPasswordValue = confirmPasswordInput.value.trim();
+  const PasswordValue = passwordInput.value;
+  const confirmPasswordValue = confirmPasswordInput.value;
 
   let isAllValidPass = true;
 
   if (PasswordValue === "") {
-    setError(Password, "Vui lòng nhập mật khẩu!");
+    setError(passwordInput, "Vui lòng nhập mật khẩu!");
     isAllValidPass = false;
   } else if (PasswordValue.length < 8) {
-    setError(Password, "Mật khẩu phải ít nhất 8 ký tự!");
+    setError(passwordInput, "Mật khẩu phải ít nhất 8 ký tự!");
+    isAllValidPass = false;
+  } else if (PasswordValue.length > 128 || new TextEncoder().encode(PasswordValue).length > 72) {
+    setError(passwordInput, "Mật khẩu tối đa 128 ký tự và 72 byte.");
     isAllValidPass = false;
   } else {
-    setSuccess(Password, "Hợp lệ");
+    setSuccess(passwordInput, "Hợp lệ");
   }
 
   // Validate confirm password
@@ -197,25 +216,21 @@ const validateInputPass = async () => {
   }
 
   if (isAllValidPass) {
-    const reset = {
-      user_password: PasswordValue,
-      user_phone: PhoneNumber.value.trim(),
-    };
-    await fetch("/auth/reset", {
-      method: "POST",
-      body: JSON.stringify(reset),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then((res) => res.json())
-      .then((back) => {
-        if (back.status == "error") {
-          setError(Password, back.error)
-        } else if (back.status == "success") {
-          window.location.href = '/auth/login';
-        }
+    try {
+      const response = await fetch("/auth/reset", {
+        method: "POST",
+        body: JSON.stringify({ user_password: PasswordValue }),
+        headers: { "Content-Type": "application/json" },
       });
+      const result = await response.json();
+      if (!response.ok || result.status !== "success") {
+        setError(passwordInput, result.error || "Không thể đặt lại mật khẩu.");
+      } else {
+        window.location.href = "/auth/login";
+      }
+    } catch (error) {
+      setError(passwordInput, "Không thể đặt lại mật khẩu lúc này.");
+    }
   }
 };
 
@@ -223,25 +238,18 @@ const showStep2 = () => {
 	document.querySelector(".Step1").style.display = "none";
 	document.querySelector(".Step2").style.display = "block";
 	document.querySelector(".forgot__sign-in-form").style.display = "none";
-	function updateCountdown() {
-		const countdownElement = document.getElementById("countdown");
-		const now = new Date();
-		const targetTime = new Date(now.getTime() + 45 * 1000); // 30 seconds from now
-
-		const timeDifference = targetTime - now;
-		const seconds = Math.floor((timeDifference % (1000 * 60)) / 1000);
-
-		countdownElement.textContent = `Thời gian xác nhận: ${seconds}s`;
-
-		if (timeDifference <= 0) {
-			countdownElement.textContent = "Hết thời gian xác nhận!";
-		}
-
-		// Tự động cập nhật mỗi giây
-		setTimeout(updateCountdown, 1000);
-	}
-	updateCountdown();
+	otpExpiresAt = Date.now() + 10 * 60 * 1000;
+	updateOtpCountdown();
 };
+
+function updateOtpCountdown() {
+	const countdownElement = document.getElementById("countdown");
+	const remaining = Math.max(0, otpExpiresAt - Date.now());
+	countdownElement.textContent = remaining
+		? `Mã xác minh còn hiệu lực: ${Math.ceil(remaining / 1000)}s`
+		: "Mã xác minh đã hết hạn. Vui lòng gửi lại.";
+	if (remaining) setTimeout(updateOtpCountdown, 1000);
+}
 
 // Lắng nghe sự kiện input trên các ô nhập OTP
 const otpInputs = document.querySelectorAll(
@@ -306,28 +314,29 @@ otpInputs.forEach((input) => {
 });
 
 const resendLinkBtn = document.getElementById("resendLink")
-console.log(resendLinkBtn);
 
 resendLinkBtn.addEventListener("click", function (event) {
   event.preventDefault();
 
   const statusSpan = document.querySelector(".send-again span");
-
-  clearOTPValues()
-  fadeOut(statusSpan, resendLinkBtn, 500, function () {
-      statusSpan.textContent = "Đã gửi lại mã OTP";
-      statusSpan.classList.add("centered-text");
-
-      fadeInOne(statusSpan, 500);
-
-      setTimeout(function () {
-          fadeOut(statusSpan, resendLinkBtn, 500, function () {
-              statusSpan.textContent = "Bạn không nhận được mã OTP?";
-              statusSpan.classList.remove("centered-text");
-              fadeInTwo(statusSpan, resendLinkBtn, 500);
-          });
-      }, 5000);
-  });
+  fetch("/auth/resend-reset-otp", {
+    method: "POST",
+    body: JSON.stringify({ user_phone: PhoneNumber.value.trim() }),
+    headers: { "Content-Type": "application/json" },
+  })
+    .then(async (response) => ({ response, result: await response.json() }))
+    .then(({ response, result }) => {
+      if (!response.ok || result.status !== "success") {
+        statusSpan.textContent = result.error || "Không thể gửi lại mã lúc này.";
+        return;
+      }
+      clearOTPValues();
+      otpExpiresAt = Date.now() + 10 * 60 * 1000;
+      statusSpan.textContent = "Đã gửi lại mã xác minh đến email đăng ký.";
+    })
+    .catch(() => {
+      statusSpan.textContent = "Không thể gửi lại mã lúc này.";
+    });
 });
 
 function clearOTPValues() {

@@ -23,7 +23,7 @@ const dbConfig = {
 };
 
 if (useSsl) {
-    dbConfig.ssl = { rejectUnauthorized: false };
+    dbConfig.ssl = { rejectUnauthorized: process.env.DATABASE_SSL_REJECT_UNAUTHORIZED !== 'false' };
 }
 
 const db = mysql.createPool(dbConfig);
@@ -32,7 +32,7 @@ db.on('connection', (connection) => {
     connection.query("SET SESSION sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))");
 });
 
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
     db.getConnection(function (err, connection) {
         if (err) {
             throw err;

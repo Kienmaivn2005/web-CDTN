@@ -1,16 +1,15 @@
 const db = require('../../config/db/connect');
 const util = require('node:util')
 const query = util.promisify(db.query).bind(db)
-const general = require('../general.model');
 const indexAdmin = require('./indexAdmin.model');
 
 const dashboard = function () { }
 
 dashboard.getSummary = async (req, res) => {
-    let getSummary = `SELECT * FROM view_dashboard`
-    let summary = await query(getSummary)
-    summary[0].revenue = await indexAdmin.toCurrency(Number(summary[0].revenue))
-    return summary[0]
+    const rows = await query('SELECT * FROM view_dashboard')
+    const summary = rows[0] || { customer_count: 0, quantity_sold: 0, revenue: 0 }
+    summary.revenue = indexAdmin.toCurrency(Number(summary.revenue))
+    return summary
 }
 
 dashboard.getChartTop5 = async (req, res) => {

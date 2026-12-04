@@ -125,18 +125,23 @@ general.toCurrency = function (money) {
 }
 
 general.getProductId = async (product_variant_id) => {
-    let getProductId = `SELECT product_id FROM product_variants WHERE product_variant_id = ${product_variant_id}`
-
-    let product_id = await query(getProductId)
-    return product_id[0].product_id
+    const variantId = Number(product_variant_id)
+    if (!Number.isSafeInteger(variantId) || variantId < 1) return null
+    const rows = await query(
+        'SELECT product_id FROM product_variants WHERE product_variant_id = ?',
+        [variantId]
+    )
+    return rows[0] ? rows[0].product_id : null
 }
 
 general.getCategoryId = async (product_id) => {
-
-    let getCategoryId = `SELECT category_id FROM view_product_variants WHERE product_id = ${product_id}`
-
-    let category_id = await query(getCategoryId)
-    return category_id[0].category_id
+    const productId = Number(product_id)
+    if (!Number.isSafeInteger(productId) || productId < 1) return null
+    const rows = await query(
+        'SELECT category_id FROM view_product_variants WHERE product_id = ? LIMIT 1',
+        [productId]
+    )
+    return rows[0] ? rows[0].category_id : null
 }
 
 general.getCates = async (req) => {
@@ -152,181 +157,102 @@ general.getCates = async (req) => {
                 FROM view_products_resume v
             ) ranked WHERE ranked.rn <= 8;`;
 
-        return new Promise((resolve) => {
-            db.query(getCate, (err, cates) => {
-                if (err || !Array.isArray(cates)) {
-                    if (err) console.log(err);
-                    return resolve([]);
-                }
-                db.query(getAllBestSellers, (err2, bestSellers) => {
-                    const grouped = new Map();
-                    if (!err2 && Array.isArray(bestSellers)) {
-                        for (const item of bestSellers) {
-                            const list = grouped.get(item.category_id) || [];
-                            list.push(item);
-                            grouped.set(item.category_id, list);
-                        }
-                    } else if (err2) {
-                        console.log(err2);
-                    }
-                    for (const cate of cates) {
-                        cate.bestSellerProductsOfCates = grouped.get(cate.category_id) || [];
-                    }
-                    resolve(cates);
-                });
-            });
-        });
+        return Promise.all([query(getCate), query(getAllBestSellers)]).then(([cates, bestSellers]) => {
+            const grouped = new Map()
+            for (const item of bestSellers) {
+                const list = grouped.get(item.category_id) || []
+                list.push(item)
+                grouped.set(item.category_id, list)
+            }
+            for (const cate of cates) {
+                cate.bestSellerProductsOfCates = grouped.get(cate.category_id) || []
+            }
+            return cates
+        })
     });
 }
 
 general.getBestSellerProductsOfCates = async (category_id, limit) => {
-    let getBestSellerProductsOfCates = `SELECT * FROM view_products_resume 
-                            WHERE category_id = ${category_id} 
-                            ORDER BY product_variant_is_bestseller DESC
-                            LIMIT 0, ${limit}`
-
-    return new Promise((resolve, reject) => {
-        db.query(getBestSellerProductsOfCates, (err, bestSellerProductsOfCates) => {
-            if (err) {
-                console.log(err)
-                resolve([])
-            } else {
-                resolve(bestSellerProductsOfCates)
-            }
-        })
-    })
+    const categoryId = Number(category_id)
+    const productLimit = Number(limit)
+    if (!Number.isSafeInteger(categoryId) || categoryId < 1 ||
+        !Number.isSafeInteger(productLimit) || productLimit < 1 || productLimit > 100) {
+        return []
+    }
+    return query(
+        `SELECT * FROM view_products_resume
+         WHERE category_id = ?
+         ORDER BY product_variant_is_bestseller DESC
+         LIMIT ?`,
+        [categoryId, productLimit]
+    )
 }
 
 general.getOutstandingProducts = async () => {
     return getCached('outstanding_products', () => {
-        let getOutstandingProducts = "SELECT * FROM view_products_resume ORDER BY product_view_count DESC LIMIT 0, 7"
-
-        return new Promise((resolve) => {
-            db.query(getOutstandingProducts, (err, outstandingProducts) => {
-                if (err) {
-                    console.log(err)
-                    resolve([])
-                } else {
-                    resolve(outstandingProducts)
-                }
-            })
-        })
+        return query('SELECT * FROM view_products_resume ORDER BY product_view_count DESC LIMIT 7')
     })
 }
 
 general.getNewProducts = async () => {
     return getCached('new_products', () => {
-        let getNewProducts = "SELECT * FROM view_products_resume ORDER BY product_lastdate_added DESC"
-
-        return new Promise((resolve) => {
-            db.query(getNewProducts, (err, newProducts) => {
-                if (err) {
-                    console.log(err)
-                    resolve([])
-                } else {
-                    resolve(newProducts)
-                }
-            })
-        })
+        return query('SELECT * FROM view_products_resume ORDER BY product_lastdate_added DESC')
     })
 }
 
 general.getDiscountProducts = async () => {
     return getCached('discount_products', () => {
-        let getDiscountProducts = "SELECT * FROM view_product_variants WHERE discount_amount IS NOT NULL ORDER BY discount_amount DESC"
-
-        return new Promise((resolve) => {
-            db.query(getDiscountProducts, (err, discountProducts) => {
-                if (err) {
-                    console.log(err)
-                    resolve([])
-                } else {
-                    resolve(discountProducts)
-                }
-            })
-        })
+        return query(
+            'SELECT * FROM view_product_variants WHERE discount_amount IS NOT NULL ORDER BY discount_amount DESC'
+        )
     })
 }
 
 general.getCateProducts = async (req, product_variant_id, limit = 8) => {
-    let product_id = await general.getProductId(product_variant_id)
-    let category_id = await general.getCategoryId(product_id)
-    category_id = (req.query.category_id) ? req.query.category_id : category_id
-
-    let getCateProducts = `SELECT * FROM view_products_resume 
-                            WHERE category_id = ${category_id} 
-                            ORDER BY product_variant_is_bestseller DESC
-                            LIMIT 0, ${limit}`
-
-    return new Promise((resolve, reject) => {
-        db.query(getCateProducts, (err, cateProducts) => {
-            if (err) {
-                console.log(err)
-                resolve(0)
-            } else {
-                resolve(cateProducts)
-            }
-        })
-    })
+    const productId = await general.getProductId(product_variant_id)
+    if (!productId) return []
+    const categoryId = Number(req.query.category_id || await general.getCategoryId(productId))
+    if (!Number.isSafeInteger(categoryId) || categoryId < 1) return []
+    return query(
+        `SELECT * FROM view_products_resume
+         WHERE category_id = ?
+         ORDER BY product_variant_is_bestseller DESC
+         LIMIT ?`,
+        [categoryId, limit]
+    )
 }
 
 general.getNotCateProducts = async (req, product_variant_id, limit = 8) => {
-    let product_id = await general.getProductId(product_variant_id)
-    let category_id = await general.getCategoryId(product_id)
-    category_id = (req.query.category_id) ? req.query.category_id : category_id
-
-    let getNotCateProducts = `SELECT * FROM view_products_resume 
-                            WHERE NOT(category_id = ${category_id}) 
-                            ORDER BY product_variant_is_bestseller DESC
-                            LIMIT 0, ${limit}`
-
-    return new Promise((resolve, reject) => {
-        db.query(getNotCateProducts, (err, notCateProducts) => {
-            if (err) {
-                console.log(err)
-                resolve(0)
-            } else {
-                resolve(notCateProducts)
-            }
-        })
-    })
+    const productId = await general.getProductId(product_variant_id)
+    if (!productId) return []
+    const categoryId = Number(req.query.category_id || await general.getCategoryId(productId))
+    if (!Number.isSafeInteger(categoryId) || categoryId < 1) return []
+    return query(
+        `SELECT * FROM view_products_resume
+         WHERE category_id <> ?
+         ORDER BY product_variant_is_bestseller DESC
+         LIMIT ?`,
+        [categoryId, limit]
+    )
 }
 
 
 general.getVariantProduct = async (product_variant_id) => {
-    // let params = req.params.product_variant_id
-    let product_id = await general.getProductId(product_variant_id)
-
-    let getVariantProduct = `SELECT * FROM view_product_variants WHERE product_variant_id = ${product_variant_id}`
-
-    return new Promise((resolve, reject) => {
-        db.query(getVariantProduct, (err, variantProduct) => {
-            if (err) {
-                console.log(err)
-                resolve(0)
-            } else {
-                resolve(variantProduct)
-            }
-        })
-    })
+    const variantId = Number(product_variant_id)
+    if (!Number.isSafeInteger(variantId) || variantId < 1) return []
+    return query(
+        'SELECT * FROM view_product_variants WHERE product_variant_id = ?',
+        [variantId]
+    )
 }
 
 general.getProductVariants = async (product_variant_id) => {
-    // let params = req.params.product_variant_id
-    let product_id = await general.getProductId(product_variant_id)
-
-    let getProductVariants = `SELECT * FROM view_product_variant_detail WHERE product_id = ${product_id}`
-
-    return new Promise((resolve, reject) => {
-        db.query(getProductVariants, (err, productVariants) => {
-            if (err) {
-                console.log(err)
-                resolve(0)
-            } else {
-                resolve(productVariants)
-            }
-        })
-    })
+    const productId = await general.getProductId(product_variant_id)
+    if (!productId) return []
+    return query(
+        'SELECT * FROM view_product_variant_detail WHERE product_id = ?',
+        [productId]
+    )
 }
 
 general.formatFunction = async () => {

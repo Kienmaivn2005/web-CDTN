@@ -1,4 +1,4 @@
-const { promisify } = require("util")
+const crypto = require('node:crypto')
 const index = require("../../models/customer/index.model")
 const order = require("../../models/customer/order.model")
 const general = require("../../models/general.model")
@@ -6,41 +6,40 @@ const account = require("../../models/customer/account.model")
 
 const orderController = () => { }
 
+function secretMatches(provided, expected) {
+	const providedBuffer = Buffer.from(provided)
+	const expectedBuffer = Buffer.from(expected)
+	return providedBuffer.length === expectedBuffer.length &&
+		providedBuffer.length > 0 &&
+		crypto.timingSafeEqual(providedBuffer, expectedBuffer)
+}
+
 // [POST] /order/addCart
 orderController.addCart = async (req, res) => {
-	let customer_id = 0
-
-	if (req.user) {
-		customer_id = req.user.customer_id
-	} else {
-		return res.status(401).json({
-			status: "NotAuth",
-		})
+	if (!req.user || !req.user.customer_id) {
+		return res.status(401).json({ status: "NotAuth" });
 	}
-
-	let product_variant_id = req.body.product_variant_id
-	let cart_quantity = req.body.cart_quantity
-
-	let result = await order.addCart(
-		customer_id,
-		product_variant_id,
-		cart_quantity
-	)
-
-	if (result) {
+	try {
+		await order.addCart(
+			req.user.customer_id,
+			req.body.product_variant_id,
+			req.body.cart_quantity
+		);
 		return res.json({
 			status: "success",
-		})
-	} else {
-		return res.json({
-			status: "error",
-		})
+		});
+	} catch (error) {
+		if (error.status === 400) {
+			return res.status(400).json({ status: "error", message: error.message });
+		}
+		console.error("addCart error:", error);
+		return res.status(500).json({ status: "error", message: "Không thể cập nhật giỏ hàng" });
 	}
 }
 
 // [GET] /order/cart
 orderController.cart = async (req, res) => {
-	customer_id = req.user.customer_id
+	const customer_id = req.user.customer_id
 	let header_user = await index.header_user(req)
 	let header = await index.header(req)
 	let detailCart = await order.getDetailCart(customer_id)
@@ -56,42 +55,34 @@ orderController.cart = async (req, res) => {
 
 // [POST] /order/cart/delete
 orderController.deleteCart = async (req, res) => {
-	let customer_id = req.user.customer_id
-	let productsCartDelete = req.body
-
-	order.deleteCart(customer_id, productsCartDelete, function (err, success) {
-		if (success) {
-			return res.status(200).json({
-				status: "success",
-			})
-		} else {
-			return res.status(404).json({
-				status: "error",
-			})
+	try {
+		const deleted = await order.deleteCart(req.user.customer_id, req.body);
+		return res.status(200).json({ status: "success", deleted });
+	} catch (error) {
+		if (error.status === 400) {
+			return res.status(400).json({ status: "error", message: error.message });
 		}
-	})
+		console.error("deleteCart error:", error);
+		return res.status(500).json({ status: "error", message: "Không thể xóa sản phẩm khỏi giỏ hàng" });
+	}
 }
 
 // [POST] /order/cart/update
 orderController.updateCart = async (req, res) => {
-	let customer_id = req.user.customer_id
-	let productsCartUpdate = req.body.productsCartUpdate
-	let productsCartUpdateOld = req.body.productsCartUpdateOld
-
-	await order.deleteCart(customer_id, productsCartUpdate, function (err, success) { })
-	await order.deleteCart(customer_id, productsCartUpdateOld, function (err, success) { })
-
-	await order.updateCart(customer_id, productsCartUpdate, function (err, success) {
-		if (success) {
-			return res.status(200).json({
-				status: "success",
-			})
-		} else {
-			return res.status(404).json({
-				status: "error",
-			})
+	try {
+		await order.updateCart(
+			req.user.customer_id,
+			req.body.productsCartUpdate,
+			req.body.productsCartUpdateOld
+		);
+		return res.status(200).json({ status: "success" });
+	} catch (error) {
+		if (error.status === 400) {
+			return res.status(400).json({ status: "error", message: error.message });
 		}
-	})
+		console.error("updateCart error:", error);
+		return res.status(500).json({ status: "error", message: "Không thể cập nhật giỏ hàng" });
+	}
 }
 
 // [GET] /order/information
@@ -109,39 +100,32 @@ orderController.information = async (req, res) => {
 
 // [POST] /order/information
 orderController.informationPost = async (req, res) => {
-	let orderInformation = req.body
-
-	let customer_id = req.user.customer_id
-	let orderInfo = orderInformation.orderInfo
-	let orderDetails = orderInformation.orderDetails
-
-	order.insertOrder(
-		customer_id,
-		orderInfo,
-		orderDetails,
-		function (err, success, order_id, paying_method_id) {
-			if (err) {
-				return res.status(404).json({
-					status: "error",
-				})
-			} else if (success) {
-				order.deleteCart(customer_id, orderDetails, function (err, success) { })
-				res.status(200).json({
-					status: "success",
-					order_id: order_id,
-					paying_method_id: orderInfo.paying_method_id,
-				})
-			}
+	try {
+		const result = await order.insertOrder(
+			req.user.customer_id,
+			req.body.orderInfo,
+			req.body.orderDetails
+		);
+		return res.status(201).json({ status: "success", ...result });
+	} catch (error) {
+		if (error.status === 400) {
+			return res.status(400).json({ status: "error", message: error.message });
 		}
-	)
+		console.error("informationPost error:", error);
+		return res.status(500).json({ status: "error", message: "Không thể tạo đơn hàng" });
+	}
 }
 
 // [GET] /order/payment?paying_method_id=x&order_id=y
 orderController.payment = async (req, res) => {
-	let paying_method_id = req.query.paying_method_id
-	let order_id = req.query.order_id
+	const paying_method_id = Number(req.query.paying_method_id)
+	const order_id = Number(req.query.order_id)
+	if (!Number.isSafeInteger(order_id) || order_id < 1 ||
+		![1, 2, 3].includes(paying_method_id)) {
+		return res.status(400).send('Thông tin thanh toán không hợp lệ.')
+	}
 
-	let customer_id = req.user.customer_id
+	const customer_id = req.user.customer_id
 	let header_user = await index.header_user(req)
 	let header = await index.header(req)
 	let formatFunction = await general.formatFunction()
@@ -149,9 +133,17 @@ orderController.payment = async (req, res) => {
 	let purchase = await account.getPurchaseHistory(customer_id, 0, order_id)
 
 	const purchaseItem = purchase[0]
+	if (!purchaseItem || Number(purchaseItem.paying_method_id) !== paying_method_id ||
+		purchaseItem.order_status === 'Đã hủy') {
+		return res.status(404).render("./pages/site/404-error");
+	}
+	if (Number(purchaseItem.order_is_paid) === 1) {
+		return res.redirect(`/account/purchase/${order_id}`)
+	}
 	const buildSepayInfo = () => {
 		const totalAmount = (purchaseItem && purchaseItem.order_details)
-			? purchaseItem.order_details.reduce((sum, d) => sum + Number(d.order_detail_price_after || 0), 0)
+			? purchaseItem.order_details.reduce((sum, detail) =>
+				sum + Number(detail.order_detail_price_after || 0) * Number(detail.order_detail_quantity || 0), 0)
 			: 0
 		const bankCode = (process.env.SEPAY_BANK_CODE || 'MB').trim()
 		const bankName = (process.env.SEPAY_BANK_NAME || 'Ngân hàng TMCP Quân đội (MB Bank) (MB)').trim()
@@ -162,7 +154,7 @@ orderController.payment = async (req, res) => {
 		return { bankCode, bankName, bankAcc, accName, totalAmount, transferContent, qrUrl }
 	}
 
-	if (paying_method_id == 2) {
+	if (paying_method_id === 2) {
 		res.render("./pages/order/atm", {
 			header: header,
 			user: header_user,
@@ -171,9 +163,10 @@ orderController.payment = async (req, res) => {
 			sepay: buildSepayInfo(),
 		})
 	} else {
-		const isStorePickup = String(paying_method_id) === '1'
+		const isStorePickup = paying_method_id === 1
 		const totalAmount = (purchaseItem && purchaseItem.order_details)
-			? purchaseItem.order_details.reduce((sum, d) => sum + Number(d.order_detail_price_after || 0), 0)
+			? purchaseItem.order_details.reduce((sum, detail) =>
+				sum + Number(detail.order_detail_price_after || 0) * Number(detail.order_detail_quantity || 0), 0)
 			: 0
 		res.render("./pages/order/direct", {
 			header: header,
@@ -192,19 +185,19 @@ orderController.payment = async (req, res) => {
 }
 
 orderController.cancelOrder = async (req, res) => {
-	let order_id = req.body.order_id;
-
-	await order.updateCancelOrder(order_id, function (err, success) {
-		if (err) {
-			res.status(404).json({
-				status: 'error',
-			})
-		} else {
-			res.status(200).json({
-				status: 'success',
-			})
+	try {
+		const cancelled = await order.updateCancelOrder(req.body.order_id, req.user.customer_id);
+		if (!cancelled) {
+			return res.status(404).json({ status: 'error', message: 'Không thể hủy đơn hàng này' });
 		}
-	})
+		return res.status(200).json({ status: 'success' });
+	} catch (error) {
+		if (error.status === 400) {
+			return res.status(400).json({ status: 'error', message: error.message });
+		}
+		console.error('cancelOrder error:', error);
+		return res.status(500).json({ status: 'error', message: 'Không thể hủy đơn hàng' });
+	}
 }
 
 // [GET] /order/payment-status?order_id=...
@@ -212,7 +205,7 @@ orderController.paymentStatus = async (req, res) => {
 	res.set('Cache-Control', 'no-store')
 	try {
 		const orderId = Number(req.query.order_id)
-		if (!orderId) {
+		if (!Number.isSafeInteger(orderId) || orderId < 1) {
 			return res.status(400).json({ ok: false, error: 'Missing order_id' })
 		}
 		const row = await order.getOrderForPayment(orderId)
@@ -226,7 +219,7 @@ orderController.paymentStatus = async (req, res) => {
 
 		// Optional direct SePay API check when SEPAY_API_TOKEN is configured
 		const sepayToken = (process.env.SEPAY_API_TOKEN || '').trim()
-		if (!isPaid && req.query.check_api === '1' && sepayToken) {
+		if (!isPaid && Number(row.paying_method_id) === 2 && req.query.check_api === '1' && sepayToken) {
 			try {
 				const bankAcc = (process.env.SEPAY_BANK_ACC || '0968372005').trim()
 				const apiUrl = `https://my.sepay.vn/userapi/transactions/list?account_number=${encodeURIComponent(bankAcc)}&limit=20`
@@ -240,7 +233,7 @@ orderController.paymentStatus = async (req, res) => {
 						const amt = Number(tx.amount_in || 0)
 						const content = String(tx.transaction_content || '')
 						const m = content.match(/DH0*(\d+)/i)
-						return m && Number(m[1]) === orderId && (expectedAmount <= 0 || amt >= expectedAmount)
+						return m && Number(m[1]) === orderId && expectedAmount > 0 && amt === expectedAmount
 					})
 					if (matched) {
 						await order.markOrderPaid(orderId)
@@ -272,11 +265,14 @@ orderController.sepayWebhook = async (req, res) => {
 	}
 	try {
 		const expectedApiKey = (process.env.SEPAY_API_KEY || '').trim()
+		if (!expectedApiKey && (process.env.VERCEL || process.env.NODE_ENV === 'production')) {
+			return res.status(503).json({ success: false, message: 'Payment webhook is not configured' })
+		}
 		if (expectedApiKey) {
 			const authHeader = req.headers['authorization'] || ''
 			const secretHeader = req.headers['x-secret-key'] || ''
 			const token = (secretHeader || authHeader.replace(/^(Apikey|Bearer)\s+/i, '')).trim()
-			if (token !== expectedApiKey) {
+			if (!secretMatches(token, expectedApiKey)) {
 				return res.status(401).json({ success: false, message: 'Unauthorized' })
 			}
 		}
@@ -301,6 +297,9 @@ orderController.sepayWebhook = async (req, res) => {
 		if (!existing) {
 			return res.status(200).json({ success: true, message: `Order ${orderId} not found` })
 		}
+		if (Number(existing.paying_method_id) !== 2) {
+			return res.status(200).json({ success: true, order_id: orderId, message: 'Order does not use bank transfer' })
+		}
 
 		if (Number(existing.order_is_paid) === 1) {
 			return res.status(200).json({ success: true, order_id: orderId, message: 'Already paid' })
@@ -309,15 +308,18 @@ orderController.sepayWebhook = async (req, res) => {
 		const ipnAmount = (payload.transaction && payload.transaction.transaction_amount) || (payload.order && payload.order.order_amount) || 0
 		const transferAmount = Number(payload.transferAmount || ipnAmount || 0)
 		const expectedAmount = Number(existing.computed_total || existing.order_total_after || 0)
-		if (expectedAmount > 0 && transferAmount < expectedAmount) {
+		if (!Number.isFinite(transferAmount) || expectedAmount <= 0 || transferAmount !== expectedAmount) {
 			return res.status(200).json({
 				success: true,
 				order_id: orderId,
-				message: `Insufficient amount: received ${transferAmount}, expected ${expectedAmount}`,
+				message: 'Transferred amount does not match the order total',
 			})
 		}
 
-		await order.markOrderPaid(orderId)
+		const markedPaid = await order.markOrderPaid(orderId)
+		if (!markedPaid) {
+			return res.status(409).json({ success: false, order_id: orderId, message: 'Order could not be marked as paid' })
+		}
 		return res.status(200).json({ success: true, order_id: orderId, message: 'Payment confirmed' })
 	} catch (err) {
 		console.error('sepayWebhook error:', err)

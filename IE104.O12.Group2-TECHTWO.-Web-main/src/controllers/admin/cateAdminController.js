@@ -77,7 +77,7 @@ cateAdminController.addProducts = async (req, res) => {
 cateAdminController.postAddCategory = async (req, res) => {
     try {
         const { category_name, category_img, categorry_type } = req.body
-        if (!category_name || !category_name.trim()) {
+        if (typeof category_name !== 'string' || !category_name.trim()) {
             return res.status(400).json({ status: 'error', message: 'Tên danh mục không được để trống' })
         }
         const category_id = await cate.createCategory({
@@ -87,6 +87,9 @@ cateAdminController.postAddCategory = async (req, res) => {
         })
         return res.status(201).json({ status: 'success', category_id })
     } catch (err) {
+        if (err.status) {
+            return res.status(err.status).json({ status: 'error', message: err.message })
+        }
         console.error('postAddCategory error:', err)
         return res.status(500).json({ status: 'error', message: 'Không thể thêm danh mục' })
     }
@@ -102,6 +105,9 @@ cateAdminController.deleteCategory = async (req, res) => {
         await cate.deleteCategory(categoryId)
         return res.status(200).json({ status: 'success' })
     } catch (err) {
+        if (err.status) {
+            return res.status(err.status).json({ status: 'error', message: err.message })
+        }
         console.error('deleteCategory error:', err)
         return res.status(500).json({ status: 'error', message: 'Không thể xóa danh mục' })
     }
@@ -111,12 +117,15 @@ cateAdminController.deleteCategory = async (req, res) => {
 cateAdminController.postAddProduct = async (req, res) => {
     try {
         const { product_name, category_id } = req.body
-        if (!product_name || !product_name.trim() || !category_id) {
+        if (typeof product_name !== 'string' || !product_name.trim() || !category_id) {
             return res.status(400).json({ status: 'error', message: 'Thiếu tên sản phẩm hoặc danh mục' })
         }
         const created = await cate.createProduct(req.body)
         return res.status(201).json({ status: 'success', ...created })
     } catch (err) {
+        if (err.status) {
+            return res.status(err.status).json({ status: 'error', message: err.message })
+        }
         console.error('postAddProduct error:', err)
         return res.status(500).json({ status: 'error', message: 'Không thể thêm sản phẩm' })
     }
@@ -132,6 +141,9 @@ cateAdminController.deleteProduct = async (req, res) => {
         await cate.deleteProduct(productId)
         return res.status(200).json({ status: 'success' })
     } catch (err) {
+        if (err.status) {
+            return res.status(err.status).json({ status: 'error', message: err.message })
+        }
         console.error('deleteProduct error:', err)
         return res.status(500).json({ status: 'error', message: 'Không thể xóa sản phẩm' })
     }

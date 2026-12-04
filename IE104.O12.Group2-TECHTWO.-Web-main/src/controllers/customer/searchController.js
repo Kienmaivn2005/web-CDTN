@@ -29,18 +29,29 @@ searchController.results = async (req, res) => {
 
 // [GET] /search/:productId
 searchController.detail = async (req, res) => {
-    let product_variant_id = req.params.product_variant_id
+    const product_variant_id = req.params.product_variant_id
     let header = await index.header(req)
     let header_user = await index.header_user(req)
     let formatFunction = await general.formatFunction()
 
-    let productInfo = await product.getProductInfo(product_variant_id)
-    let productImgs = await product.getProductImgs(product_variant_id)
-    let variantProducts = await general.getProductVariants(product_variant_id)
-    let productDetails = await product.getProductDetails(product_variant_id)
-    let productFeedbacks = await product.getProductFeedbacks(product_variant_id)
-    let cateProducts = await general.getCateProducts(req, product_variant_id, 8)
-    let notCateProducts = await general.getNotCateProducts(req, product_variant_id, 12)
+    const productInfo = await product.getProductInfo(product_variant_id)
+    if (!productInfo) return res.status(404).render('./pages/site/404-error')
+
+    const [
+        productImgs,
+        variantProducts,
+        productDetails,
+        productFeedbacks,
+        cateProducts,
+        notCateProducts,
+    ] = await Promise.all([
+        product.getProductImgs(product_variant_id),
+        general.getProductVariants(product_variant_id),
+        product.getProductDetails(product_variant_id),
+        product.getProductFeedbacks(product_variant_id),
+        general.getCateProducts(req, product_variant_id, 8),
+        general.getNotCateProducts(req, product_variant_id, 12),
+    ])
 
     res.status(200).render('./pages/search/detail', {
         user: header_user,

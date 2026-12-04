@@ -1,6 +1,7 @@
 const express = require('express')
 const router = express.Router()
 const chatbotController = require('../controllers/customer/chatbotController')
+const asyncHandler = require('../middleware/asyncHandler')
 
 const requestWindowMs = 60 * 1000
 const maxRequestsPerWindow = 10
@@ -30,6 +31,6 @@ router.post('/chat', (req, res, next) => {
     }
 
     next()
-}, chatbotController.chat)
+}, asyncHandler(chatbotController.chat))
 
 module.exports = router

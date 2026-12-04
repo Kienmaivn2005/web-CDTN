@@ -1,23 +1,27 @@
 const db = require('../../config/db/connect')
 const bcrypt = require('bcryptjs')
+const util = require('node:util')
+const query = util.promisify(db.query).bind(db)
 
 
 const authAdmin = function () { }
 
 authAdmin.loginPost = async (req, callback) => {
-    const admin_login_name = req.body.adminLogin;
-    const admin_password = req.body.password;
-
-    db.query('SELECT * FROM admin WHERE admin_login_name = ?', [admin_login_name], async (err, result) => {
-        if (err) callback(1, 0, 0, 0, 0)
-        if (!result.length) callback(0, 1, 0, 0, 0)
-        else if (!await bcrypt.compare(admin_password, result[0].admin_password)) {
-            callback(0, 0, 1, 0, 0)
-        } else {
-            const id = result[0].admin_id;
-            callback(0, 0, 0, 1, id)
+    const login = String(req.body.adminLogin || '').trim()
+    const password = String(req.body.password || '')
+    try {
+        const result = await query(
+            'SELECT admin_id, admin_password FROM admin WHERE admin_login_name = ? AND admin_active = 1',
+            [login]
+        )
+        if (!result.length) return callback(null, 1, 0, 0, 0)
+        if (!await bcrypt.compare(password, result[0].admin_password)) {
+            return callback(null, 0, 1, 0, 0)
         }
-    })
+        return callback(null, 0, 0, 1, result[0].admin_id)
+    } catch (error) {
+        return callback(error, 0, 0, 0, 0)
+    }
 }
 
 module.exports = authAdmin

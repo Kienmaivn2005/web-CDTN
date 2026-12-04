@@ -127,6 +127,22 @@ Nếu ở màn hình terminal cho ra kết quả sau đây, tức các bạn đ�
 * Cách 1: Ctrl + Click vào đường link http://127.0.0.1:3000 trên terminal
 * Cách 2: Mở trình duyệt bất kỳ và nhập đường dẫn sau ``` http://127.0.0.1:3000 ```
 
+#### Cấu hình backend và triển khai
+Tạo file `.env` từ `.env.example` trong thư mục ứng dụng và điền thông tin kết nối MySQL:
+`DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD` và `DATABASE`.
+
+Backend cần một khóa JWT riêng, ngẫu nhiên và không được đưa lên Git:
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+Đặt kết quả vào `JWT_SECRET`. Ứng dụng sẽ không khởi động trong môi trường production nếu thiếu khóa này. `JWT_EXPIRES` và `JWT_COOKIE_EXPIRES` có thể dùng giá trị mặc định trong file mẫu.
+
+Để bật đặt lại mật khẩu qua email, cấu hình `RESEND_API_KEY` và `PASSWORD_RESET_EMAIL_FROM` bằng API key và địa chỉ gửi đã xác minh trong Resend. Nếu chưa cấu hình, chức năng gửi mã OTP sẽ trả về lỗi cấu hình rõ ràng.
+
+Để nhận xác nhận chuyển khoản tự động, cấu hình `SEPAY_API_KEY` khớp với webhook SePay. Điền `SEPAY_BANK_CODE`, `SEPAY_BANK_ACC` và `SEPAY_ACC_NAME` bằng thông tin tài khoản nhận tiền; `SEPAY_BANK_NAME` chỉ dùng để hiển thị. `SEPAY_API_TOKEN` là tùy chọn, dùng để kiểm tra giao dịch từ trang trạng thái thanh toán.
+
+Trên Vercel, thêm các biến môi trường cần dùng trong **Project Settings → Environment Variables** cho đúng môi trường (Production/Preview), rồi triển khai lại. Không commit file `.env`, khóa JWT, API key hay thông tin xác thực cơ sở dữ liệu.
+
 #### Cấu hình chatbot AI
 Chatbot có thể tư vấn cục bộ theo danh mục sản phẩm mà không cần API key. Để bật phân tích Gemini nâng cao:
 

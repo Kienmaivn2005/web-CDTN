@@ -6,11 +6,12 @@ const notificationController = require('../controllers/customer/notificationCont
 
 // import middleware
 const authMiddleware = require('../middleware/authMiddleware.js')
+const asyncHandler = require('../middleware/asyncHandler')
 
-router.get('/order', authMiddleware.isLoggedIn, notificationController.order)
-router.get('/promotion', authMiddleware.isLoggedIn, notificationController.promotion)
+router.get('/order', authMiddleware.isLoggedIn, asyncHandler(notificationController.order))
+router.get('/promotion', authMiddleware.isLoggedIn, asyncHandler(notificationController.promotion))
 
-router.post('/read-noti', authMiddleware.isLoggedIn, notificationController.readNotification)
-router.post('/read-all', authMiddleware.isLoggedIn, notificationController.readAllNotifications)
+router.post('/read-noti', authMiddleware.isLoggedIn, asyncHandler(notificationController.readNotification))
+router.post('/read-all', authMiddleware.isLoggedIn, asyncHandler(notificationController.readAllNotifications))
 
 module.exports = router

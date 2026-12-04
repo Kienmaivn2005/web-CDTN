@@ -9,44 +9,27 @@ const query = util.promisify(db.query).bind(db)
 const index = async function () { }
 
 index.getCountCart = async (customer_id) => {
-    let getCountCart = `SELECT * FROM view_count_cart WHERE user_id = ${customer_id}`;
-
-    return new Promise((resolve, reject) => {
-        db.query(getCountCart, (err, countCart) => {
-            if (err) {
-                console.log(err);
-                resolve(0);
-            } else {
-                resolve(countCart[0].count_cart);
-            }
-        });
-    });
+    const rows = await query(
+        'SELECT COUNT(*) AS count_cart FROM carts WHERE customer_id = ?',
+        [customer_id]
+    )
+    return Number(rows[0] && rows[0].count_cart || 0)
 };
 
 index.getShortCart = async (customer_id) => {
-    let getShortCart = `SELECT * FROM view_cart WHERE customer_id = ${customer_id}`;
-    let shortCart = await query(getShortCart)
-
-    return (shortCart);
+    return query('SELECT * FROM view_cart WHERE customer_id = ?', [customer_id]);
 };
 
 index.checkCart = async (customer_id, product_variant_id) => {
-    let checkCart = `SELECT * FROM view_cart WHERE customer_id = ${customer_id} AND product_variant_id = ${product_variant_id}`;
-    let isExistInCart = await query(checkCart)
-
-    if (isExistInCart[0]){
-        return 1;
-    } else {
-        return 0;
-    }
-
-    
+    const rows = await query(
+        'SELECT 1 FROM view_cart WHERE customer_id = ? AND product_variant_id = ? LIMIT 1',
+        [customer_id, product_variant_id]
+    );
+    return rows.length > 0;
 };
 
 index.getNoti = async (user_id) => {
-    let getNoti = `SELECT * FROM view_notifications WHERE user_id = ${user_id}`;
-    let noti = await query(getNoti)
-    return (noti);
+    return query('SELECT * FROM view_notifications WHERE user_id = ?', [user_id]);
 }
 
 index.header_user = async (req) => {

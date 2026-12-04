@@ -1,84 +1,82 @@
 const db = require('../config/db/connect');
-const jwt = require('jsonwebtoken')
-const general = require('../models/general.model')
-const { promisify } = require('util')
+const jwt = require('jsonwebtoken');
 
-exports.isLoggedIn = async (req, res, next) => {
-    console.log(`isLoggedIn: ${req.cookies.userSave}`);
-    if (req.cookies.userSave) {
-        try {
-            // 1. Verify the token
-            const decoded = await promisify(jwt.verify)(req.cookies.userSave,
-                process.env.JWT_SECRET
-            );
-            console.log(decoded);
-
-            // 2. Check if the user still exist
-            db.query('SELECT * FROM view_user WHERE user_id = ?', [decoded.id], (err, results) => {
-                if (!results) {
-                    return next();
-                }
-
-                req.user = results[0];
-                next();
-            });
-        } catch (err) {
-            console.log(err)
-            next()
-        }
-    } else {
-        res.status(401).redirect('/auth/login')
-    }
+function clearUserCookie(res) {
+    res.clearCookie('userSave', { path: '/' });
 }
+
+function findUser(token, callback) {
+    let decoded;
+    try {
+        decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    } catch (error) {
+        return callback(null, null);
+    }
+
+    const userId = Number(decoded && decoded.id)
+    if (!Number.isSafeInteger(userId) || userId < 1) {
+        return callback(null, null);
+    }
+
+    db.query(
+        `SELECT user_id, user_name, user_avt_img, user_birth, user_sex, user_email,
+                user_phone, user_address, user_active, customer_id, staff_id,
+                staff_role, staff_description
+         FROM view_user WHERE user_id = ? AND user_active = 1`,
+        [userId],
+        (error, results) => {
+            if (error) return callback(error);
+            callback(null, results && results[0] ? results[0] : null);
+        }
+    );
+}
+
+exports.isLoggedIn = (req, res, next) => {
+    const token = req.cookies && req.cookies.userSave;
+    if (!token) return res.status(401).redirect('/auth/login');
+
+    findUser(token, (error, user) => {
+        if (error) return next(error);
+        if (!user) {
+            clearUserCookie(res);
+            return res.status(401).redirect('/auth/login');
+        }
+        req.user = user;
+        return next();
+    });
+};
 
 exports.checkAuth = (req, res, next) => {
-    console.log(`checkAuth: ${req.cookies.userSave}`)
-    if (req.cookies.userSave) {
-        res.redirect('/')
-    }
-    else {
+    const token = req.cookies && req.cookies.userSave;
+    if (!token) return next();
+
+    findUser(token, (error, user) => {
+        if (error) return next(error);
+        if (user) return res.redirect('/');
+        clearUserCookie(res);
         return next();
-    }
-}
+    });
+};
 
 exports.checkUnAuth = (req, res, next) => {
-    console.log(`checkUnAuth: ${req.cookies.userSave}`)
-    if (!req.cookies.userSave) {
-        res.status(401).redirect('/')
+    if (!req.cookies || !req.cookies.userSave) {
+        return res.status(401).redirect('/');
     }
-    else {
-        return next();
-    }
-}
+    return next();
+};
 
-exports.getLoggedIn = async (req, res, next) => {
-    console.log(`getLoggedIn: ${req.cookies.userSave}`);
-    if (req.cookies.userSave) {
-        try {
-            // 1. Verify the token
-            const decoded = await promisify(jwt.verify)(req.cookies.userSave,
-                process.env.JWT_SECRET
-            );
-            console.log(decoded);
+exports.getLoggedIn = (req, res, next) => {
+    const token = req.cookies && req.cookies.userSave;
+    if (!token) return next();
 
-            // 2. Check if the user still exist
-            db.query('SELECT * FROM view_user WHERE user_id = ?', [decoded.id], (err, results) => {
-                if (!results) {
-                    return next();
-                }
-
-                results.forEach((result) => {
-                    result.user_birth_format = general.toDDMMYYYY(new Date(result.user_birth))
-                })
-
-                req.user = results[0];
-                next();
-            });
-        } catch (err) {
-            console.log(err)
-            next();
+    findUser(token, (error, user) => {
+        if (error) return next(error);
+        if (!user) {
+            clearUserCookie(res);
+            return next();
         }
-    } else {
-        next();
-    }
-}
+        if (user.user_birth) user.user_birth_format = user.user_birth;
+        req.user = user;
+        return next();
+    });
+};

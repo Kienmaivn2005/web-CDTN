@@ -15,7 +15,7 @@ try {
 
 module.exports = (req, res) => {
     if (loadError) {
-        return res.status(500).send(`Startup error: ${loadError.stack || loadError.message}`);
+        return res.status(500).send('Application startup failed.');
     }
     return app(req, res);
 };
