@@ -115,9 +115,12 @@ async function findProducts(messages) {
         )
     }
 
+    const categoryName = categoryId
+        ? categories.find(category => Number(category.category_id) === Number(categoryId)).category_name
+        : null
     candidates = candidates.slice(0, 40)
     if (!candidates.length)
-        return { budgetVnd, categoryName: null, candidates: [] }
+        return { budgetVnd, categoryName, candidates: [] }
 
     const productIds = [...new Set(candidates.map(product => product.productId))]
     const details = await query(
@@ -143,10 +146,6 @@ async function findProducts(messages) {
         fitsBudget: !budgetVnd || product.priceVnd <= budgetVnd,
         details: (detailsByProduct.get(product.productId) || []).slice(0, 16),
     }))
-
-    const categoryName = categoryId
-        ? categories.find(category => Number(category.category_id) === Number(categoryId)).category_name
-        : null
 
     return { budgetVnd, categoryName, candidates }
 }

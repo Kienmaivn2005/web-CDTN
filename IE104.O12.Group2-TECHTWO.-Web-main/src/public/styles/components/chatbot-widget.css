@@ -94,6 +94,10 @@
     overflow-wrap: anywhere;
 }
 
+.ai-chatbot__message > p {
+    white-space: pre-line;
+}
+
 .ai-chatbot__message p + p {
     margin-top: 8px;
 }
@@ -114,6 +118,23 @@
     color: #8d1b16;
     background: #fff0ef;
     border: 1px solid #ffd2cf;
+}
+
+.ai-chatbot__sources {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--outline-gray);
+    font-size: 0.78rem;
+}
+
+.ai-chatbot__sources ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+
+.ai-chatbot__sources a {
+    color: var(--primary-color-1);
+    overflow-wrap: anywhere;
 }
 
 .ai-chatbot__suggestions {

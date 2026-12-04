@@ -36,6 +36,41 @@
         parent.appendChild(list)
     }
 
+    function addSources(parent, sources) {
+        if (!Array.isArray(sources) || !sources.length)
+            return
+
+        const sourceList = document.createElement('div')
+        sourceList.className = 'ai-chatbot__sources'
+        addText(sourceList, 'strong', '', 'Nguồn tham khảo')
+        const list = document.createElement('ul')
+
+        sources.slice(0, 5).forEach(source => {
+            if (!source || typeof source.url !== 'string' || typeof source.title !== 'string')
+                return
+
+            try {
+                const url = new URL(source.url)
+                if (url.protocol !== 'https:')
+                    return
+
+                const item = document.createElement('li')
+                const link = addText(item, 'a', '', source.title)
+                link.href = url.href
+                link.target = '_blank'
+                link.rel = 'noopener noreferrer'
+                list.appendChild(item)
+            } catch {
+                return
+            }
+        })
+
+        if (list.childElementCount) {
+            sourceList.appendChild(list)
+            parent.appendChild(sourceList)
+        }
+    }
+
     function normalizeSpecName(value) {
         return String(value)
             .normalize('NFD')
@@ -163,10 +198,12 @@
         parent.appendChild(card)
     }
 
-    function addMessage(role, text, recommendations, isError) {
+    function addMessage(role, text, recommendations, isError, sources) {
         const message = document.createElement('div')
         message.className = `ai-chatbot__message ai-chatbot__message--${role}${isError ? ' ai-chatbot__message--error' : ''}`
         addText(message, 'p', '', text)
+
+        addSources(message, sources)
 
         if (Array.isArray(recommendations) && recommendations.length) {
             const products = document.createElement('div')
@@ -203,7 +240,7 @@
         while (context.length && context[0].role !== 'user')
             context.shift()
 
-        const loadingMessage = addMessage('assistant', 'Đang phân tích nhu cầu và tìm sản phẩm trong danh mục...')
+        const loadingMessage = addMessage('assistant', 'Đang tìm thông tin và soạn câu trả lời...')
 
         try {
             const response = await fetch('/chatbot/chat', {
@@ -216,7 +253,7 @@
                 throw new Error(result.error || 'Không thể kết nối chatbot.')
 
             loadingMessage.remove()
-            addMessage('assistant', result.reply, result.recommendations)
+            addMessage('assistant', result.reply, result.recommendations, false, result.sources)
             conversation.push(
                 { role: 'user', content },
                 { role: 'assistant', content: result.reply }

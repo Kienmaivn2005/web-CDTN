@@ -1,6 +1,105 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { getAdvice } = require('../src/services/chatbotService')
+const { getAdvice, isProductRequest } = require('../src/services/chatbotService')
+
+test('routes shopping requests separately from general questions and understands follow-ups', () => {
+    assert.equal(isProductRequest([
+        { role: 'user', content: 'I need a laptop for programming.' },
+    ]), true)
+    assert.equal(isProductRequest([
+        { role: 'user', content: 'Mình cần một chiếc điện thoại.' },
+    ]), true)
+    assert.equal(isProductRequest([
+        { role: 'user', content: 'Tư vấn laptop cho sinh viên.' },
+        { role: 'assistant', content: 'Có một số lựa chọn.' },
+        { role: 'user', content: 'Máy nào có RAM tốt hơn?' },
+    ]), true)
+    assert.equal(isProductRequest([
+        { role: 'user', content: 'Tôi muốn tìm hiểu về vũ trụ.' },
+    ]), false)
+    assert.equal(isProductRequest([
+        { role: 'user', content: 'Địa chỉ TECHTWO ở đâu?' },
+    ]), false)
+})
+
+test('answers store questions locally and is transparent when general AI is not configured', async () => {
+    const previousKey = process.env.GEMINI_API_KEY
+    const previousFetch = global.fetch
+    delete process.env.GEMINI_API_KEY
+    global.fetch = async () => {
+        throw new Error('Local answers should not call Gemini.')
+    }
+
+    try {
+        const storeAnswer = await getAdvice(
+            [{ role: 'user', content: 'Địa chỉ TECHTWO ở đâu?' }]
+        )
+        assert.match(storeAnswer.reply, /Phường Ea Kao/)
+        assert.deepEqual(storeAnswer.recommendations, [])
+
+        const generalAnswer = await getAdvice(
+            [{ role: 'user', content: 'Vì sao bầu trời có màu xanh?' }]
+        )
+        assert.match(generalAnswer.reply, /GEMINI_API_KEY/)
+        assert.deepEqual(generalAnswer.sources, [])
+    } finally {
+        global.fetch = previousFetch
+        if (previousKey === undefined)
+            delete process.env.GEMINI_API_KEY
+        else
+            process.env.GEMINI_API_KEY = previousKey
+    }
+})
+
+test('uses Google Search for general questions and returns only secure grounded sources', async () => {
+    const previousKey = process.env.GEMINI_API_KEY
+    const previousModel = process.env.GEMINI_MODEL
+    const previousFetch = global.fetch
+    process.env.GEMINI_API_KEY = 'test-key'
+    process.env.GEMINI_MODEL = 'test-model'
+
+    global.fetch = async (url, options) => {
+        assert.match(url, /test-model:generateContent$/)
+        const body = JSON.parse(options.body)
+        assert.deepEqual(body.tools, [{ google_search: {} }])
+        assert.equal(body.generationConfig.maxOutputTokens, 900)
+        return new Response(JSON.stringify({
+            candidates: [{
+                content: { parts: [{ text: 'Đây là câu trả lời có kiểm chứng.' }] },
+                groundingMetadata: {
+                    groundingChunks: [
+                        { web: { uri: 'https://example.com/fact', title: 'Nguồn tin' } },
+                        { web: { uri: 'javascript:alert(1)', title: 'Không an toàn' } },
+                        { web: { uri: 'https://example.com/fact', title: 'Trùng lặp' } },
+                    ],
+                },
+            }],
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+    }
+
+    try {
+        const result = await getAdvice([
+            { role: 'user', content: 'Vì sao bầu trời có màu xanh?' },
+        ])
+
+        assert.equal(result.reply, 'Đây là câu trả lời có kiểm chứng.')
+        assert.deepEqual(result.recommendations, [])
+        assert.deepEqual(result.sources, [{
+            title: 'Nguồn tin',
+            url: 'https://example.com/fact',
+        }])
+    } finally {
+        global.fetch = previousFetch
+        if (previousKey === undefined)
+            delete process.env.GEMINI_API_KEY
+        else
+            process.env.GEMINI_API_KEY = previousKey
+        if (previousModel === undefined)
+            delete process.env.GEMINI_MODEL
+        else
+            process.env.GEMINI_MODEL = previousModel
+    }
+})
 
 test('provides local recommendations when Gemini is not configured', async () => {
     const previousKey = process.env.GEMINI_API_KEY

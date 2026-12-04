@@ -134,11 +134,11 @@ Chatbot có thể tư vấn cục bộ theo danh mục sản phẩm mà không c
 2. Thêm các biến sau vào file `.env` ở thư mục gốc dự án:
    ```
    GEMINI_API_KEY=your_api_key
-   GEMINI_MODEL=gemini-3.5-flash-lite
+   GEMINI_MODEL=gemini-4-neon
    ```
 3. Khởi động lại ứng dụng bằng `npm start`.
 
-Nếu chưa cấu hình key, chatbot vẫn tìm và so sánh sản phẩm bằng dữ liệu trong database. Khi có key, API key chỉ được dùng phía máy chủ; nội dung hội thoại và dữ liệu sản phẩm cần thiết sẽ được gửi tới Gemini. Không nhập mật khẩu hoặc thông tin nhạy cảm vào khung chat.
+Trên Vercel, thêm `GEMINI_API_KEY` (và tùy chọn `GEMINI_MODEL`) trong **Project Settings → Environment Variables**, sau đó triển khai lại. Khi có key, API key chỉ được dùng phía máy chủ; nội dung hội thoại được gửi tới Gemini. Câu hỏi kiến thức có thể dùng Google Search để lấy thông tin mới và nguồn dẫn; việc dùng Search có thể phát sinh phí theo hạn mức/tài khoản Google AI Studio. Nếu chưa cấu hình key, chatbot vẫn tư vấn sản phẩm và trả lời một số câu hỏi cửa hàng bằng dữ liệu cục bộ. Không nhập mật khẩu hoặc thông tin nhạy cảm vào khung chat.
 
 #### Đến đây các bạn đã có thể vào trang web của nhóm. 
 * Bạn có thể đăng ký tài khoản khách hàng mới để thực hiện các thao tác trong trang web hoặc đăng nhập bằng tài khoản sau:

@@ -59,26 +59,15 @@ chatbotController.chat = async (req, res) => {
     }
 
     try {
-        const catalog = await chatbotModel.findProducts(messages)
-
-        if (!catalog.candidates.length) {
-            return res.json({
-                reply: 'Hiện website chưa có sản phẩm còn hàng phù hợp trong danh mục này. Bạn muốn đổi loại sản phẩm hoặc điều chỉnh nhu cầu không?',
-                recommendations: [],
-            })
-        }
-
-        if (catalog.budgetVnd && !catalog.candidates.some(product => product.fitsBudget)) {
-            return res.json({
-                reply: `Mình chưa tìm thấy sản phẩm phù hợp trong ngân sách ${catalog.budgetVnd.toLocaleString('vi-VN')}đ${catalog.categoryName ? ` thuộc danh mục ${catalog.categoryName}` : ''}. Bạn muốn tăng ngân sách hay nới điều kiện tìm kiếm?`,
-                recommendations: [],
-            })
-        }
+        const catalog = chatbotService.isProductRequest(messages)
+            ? await chatbotModel.findProducts(messages)
+            : { budgetVnd: null, categoryName: null, candidates: [] }
 
         const advice = await chatbotService.getAdvice(messages, catalog)
         return res.json({
             reply: advice.reply,
             recommendations: advice.recommendations.map(toClientRecommendation),
+            sources: advice.sources || [],
         })
     } catch (error) {
         console.error('Chatbot request failed:', error.message)
