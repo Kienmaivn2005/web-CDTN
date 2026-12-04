@@ -140,31 +140,6 @@
     color: white;
 }
 
-.footer--bottom {
-    width: 100%;
-    background-color: var(--dark-blue);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 15%;
-    min-height: 42px;
-}
-
-.footer__container--bottom {
-    width: 80%;
-    display: flex;
-    justify-content: center;
-}
-
-.footer__container--bottom p {
-    color: white;
-    font-weight: 600;
-}
-
-.footer__container--bottom p:hover {
-    font-weight: 600;
-}
-
 @media only screen and (max-width: 64rem) {
     .footer__logo {
         height: 52px;
@@ -305,10 +280,6 @@
     .footer__help-content--column {
         width: 100%;
         text-align: start;
-    }
-
-    .footer--bottom {
-        height: 36px;
     }
 }
 
