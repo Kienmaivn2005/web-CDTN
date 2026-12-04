@@ -1,0 +1,100 @@
+@import url("/styles/general.css");
+
+body {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: var(--bg-gray);
+}
+
+.policies-container {
+    width: 80%;
+    max-width: 1152px;
+    padding: 24px;
+    margin: 24px 0;
+    background-color: var(--white);
+    border-radius: 12px;
+}
+
+.policies__content {
+    padding: 0 24px;
+}
+
+.policies__title {
+    margin: 24px 0;
+    text-align: center;
+}
+
+.policies__title h1 {
+    margin-bottom: 12px;
+    font-size: 2rem;
+}
+
+.policies__title p,
+.policies__section p {
+    margin: 8px 0;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: 0.2px;
+    text-align: justify;
+}
+
+.policies__section {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--outline-gray);
+    scroll-margin-top: 24px;
+}
+
+.policies__section:last-child {
+    border-bottom: 0;
+}
+
+.policies__section h2 {
+    margin: 0 0 12px;
+    font-size: 1.25rem;
+    text-align: left;
+}
+
+.policies__section a {
+    color: var(--primary-color-1);
+    font-weight: 500;
+}
+
+@media only screen and (max-width: 48rem) {
+    .policies-container {
+        width: 90%;
+    }
+
+    .policies__content {
+        padding: 0 12px;
+    }
+
+    .policies__title h1 {
+        font-size: 1.75rem;
+    }
+}
+
+@media only screen and (max-width: 26rem) {
+    .policies-container {
+        width: 100%;
+        border-radius: 0;
+    }
+
+    .policies__content {
+        padding: 0 4px;
+    }
+
+    .policies__title h1 {
+        font-size: 1.5rem;
+    }
+
+    .policies__section h2 {
+        font-size: 1rem;
+    }
+
+    .policies__title p,
+    .policies__section p {
+        font-size: 0.875rem;
+    }
+}

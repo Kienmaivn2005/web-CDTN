@@ -9,6 +9,7 @@ const authMiddleware = require('../middleware/authMiddleware.js')
 
 router.get('/category', authMiddleware.getLoggedIn, siteController.category)
 router.get('/about-us', authMiddleware.getLoggedIn, siteController.aboutUs)
+router.get('/policies', authMiddleware.getLoggedIn, siteController.policies)
 router.get('/privacy-policy', authMiddleware.getLoggedIn, siteController.privacyPolicy)
 router.get('/error', authMiddleware.getLoggedIn, siteController.error)
 router.get('/feature_development', siteController.development)

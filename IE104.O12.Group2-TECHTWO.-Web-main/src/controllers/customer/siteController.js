@@ -53,6 +53,21 @@ siteController.aboutUs = async (req, res) => {
     })
 }
 
+//[GET] /policies
+siteController.policies = async (req, res) => {
+    const [header_user, header, formatFunction] = await Promise.all([
+        index.header_user(req),
+        index.header(req),
+        general.formatFunction(),
+    ])
+
+    res.status(200).render('./pages/site/policies', {
+        header: header,
+        user: header_user,
+        formatFunction: formatFunction,
+    })
+}
+
 //[GET] /privacy-policy
 siteController.privacyPolicy = async (req, res) => {
     const [header_user, header, formatFunction] = await Promise.all([

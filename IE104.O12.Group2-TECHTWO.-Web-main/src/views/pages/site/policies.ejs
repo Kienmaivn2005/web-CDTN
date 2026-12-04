@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="theme-color" content="#2a7ee4">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="author" content="IE104.O12_Nhom2">
+	<meta name="description" content="Các quy định và chính sách mua sắm tại TECHTWO.">
+	<link rel="shortcut icon" type="image/x-icon" href="/imgs/ico-logo-blue.png">
+	<link rel="stylesheet" href="/styles/pages/site/policies.css">
+
+	<title>TECHTWO. Chính sách mua sắm</title>
+</head>
+
+<body>
+	<%- include('../../partials/header', { header: header, user: user }) %>
+	<%- include('../../partials/breadcrumb', { breadcrumbs: [{ text: 'Chính sách mua sắm', link: '/policies' }] }) %>
+
+	<main class="policies-container">
+		<div class="policies__content">
+			<header class="policies__title">
+				<h1>CHÍNH SÁCH MUA SẮM</h1>
+				<p>Vui lòng tham khảo các quy định dưới đây trước khi đặt mua sản phẩm tại TECHTWO.</p>
+			</header>
+
+			<section class="policies__section" id="general">
+				<h2>Quy định chung và thông tin sản phẩm</h2>
+				<p>Thông tin, hình ảnh, thông số kỹ thuật và giá bán được đăng trên website nhằm giúp khách hàng tham khảo. Màu sắc thực tế có thể khác đôi chút do thiết bị hiển thị; thông số và điều kiện áp dụng theo thông tin của nhà sản xuất và nội dung được xác nhận khi đặt hàng.</p>
+				<p>Khách hàng vui lòng kiểm tra thông tin sản phẩm, giá và tình trạng đơn hàng trước khi xác nhận. TECHTWO sẽ trao đổi với khách hàng nếu cần làm rõ thông tin hoặc có thay đổi về khả năng cung cấp sản phẩm.</p>
+			</section>
+
+			<section class="policies__section" id="orders">
+				<h2>Quy trình đặt hàng và hủy đơn hàng</h2>
+				<p>Khách hàng chọn sản phẩm, cung cấp thông tin người nhận và địa chỉ giao hàng, chọn phương thức thanh toán rồi xác nhận đơn hàng. Vui lòng kiểm tra kỹ thông tin trước khi hoàn tất.</p>
+				<p>Đơn hàng có thể được hủy khi đang ở trạng thái “Chờ thanh toán” bằng chức năng hủy trong chi tiết đơn hàng. Nếu đơn đã được tiếp nhận hoặc chuyển sang trạng thái khác, vui lòng liên hệ TECHTWO để được kiểm tra và hướng dẫn theo tình trạng xử lý thực tế.</p>
+			</section>
+
+			<section class="policies__section" id="payment">
+				<h2>Chính sách thanh toán</h2>
+				<p>Website hiện hỗ trợ các phương thức được hiển thị khi đặt hàng: chuyển khoản ngân hàng hoặc quét mã QR qua SePay, thanh toán trực tiếp tại cửa hàng và thanh toán khi nhận hàng. Phương thức khả dụng có thể tùy thuộc vào đơn hàng.</p>
+				<p>Với giao dịch chuyển khoản, đơn hàng được cập nhật thanh toán sau khi hệ thống ghi nhận giao dịch. Khách hàng vui lòng dùng đúng thông tin thanh toán hiển thị cho đơn hàng và lưu lại xác nhận giao dịch để đối chiếu khi cần.</p>
+			</section>
+
+			<section class="policies__section" id="delivery">
+				<h2>Chính sách vận chuyển và giao nhận</h2>
+				<p>Sản phẩm được giao theo thông tin nhận hàng khách cung cấp và xác nhận trong đơn hàng. Thời gian, phạm vi giao hàng và chi phí (nếu có) phụ thuộc vào địa chỉ, sản phẩm và phương án giao nhận được xác nhận cho từng đơn.</p>
+				<p>Khi nhận hàng, khách hàng nên kiểm tra sản phẩm, phụ kiện và tình trạng bên ngoài. Nếu phát hiện nhầm sản phẩm, thiếu phụ kiện hoặc hư hỏng, vui lòng ghi nhận tình trạng và liên hệ TECHTWO để được hỗ trợ.</p>
+			</section>
+
+			<section class="policies__section" id="returns">
+				<h2>Chính sách đổi trả và hoàn tiền</h2>
+				<p>Yêu cầu đổi trả hoặc hoàn tiền được TECHTWO xem xét dựa trên tình trạng sản phẩm, thông tin đơn hàng và chính sách áp dụng của sản phẩm hoặc nhà sản xuất. Khách hàng vui lòng liên hệ và cung cấp mã đơn hàng cùng mô tả vấn đề để được hướng dẫn.</p>
+				<p>Vui lòng giữ sản phẩm, phụ kiện và thông tin mua hàng trong thời gian chờ hướng dẫn xử lý. Phương án đổi, trả hoặc hoàn tiền và thời gian thực hiện sẽ được thông báo sau khi yêu cầu được kiểm tra.</p>
+			</section>
+
+			<section class="policies__section" id="warranty">
+				<h2>Chính sách bảo hành</h2>
+				<p>Thời hạn và điều kiện bảo hành được áp dụng theo thông tin của từng sản phẩm, phiếu bảo hành hoặc chính sách của nhà sản xuất. Khách hàng có thể gửi yêu cầu tại mục <a href="/account/warranty-claim">Yêu cầu bảo hành</a> và cung cấp thông tin đơn hàng, sản phẩm để được hỗ trợ.</p>
+			</section>
+
+			<section class="policies__section" id="privacy-support">
+				<h2>Bảo mật thông tin và hỗ trợ khách hàng</h2>
+				<p>Thông tin khách hàng được tiếp nhận và sử dụng để hỗ trợ đặt hàng, giao nhận và chăm sóc khách hàng theo <a href="/privacy-policy">Chính sách bảo mật</a>. Vui lòng không chia sẻ mật khẩu hoặc thông tin thanh toán nhạy cảm qua các kênh hỗ trợ.</p>
+				<p>Khi cần hỗ trợ, vui lòng liên hệ qua email <a href="mailto:kienmai2111@gmail.com">kienmai2111@gmail.com</a> hoặc số điện thoại 1900 123 789. Nếu có, hãy chuẩn bị mã đơn hàng để TECHTWO kiểm tra nhanh hơn.</p>
+			</section>
+		</div>
+	</main>
+
+	<%- include('../../partials/footer') %>
+</body>
+
+</html>
