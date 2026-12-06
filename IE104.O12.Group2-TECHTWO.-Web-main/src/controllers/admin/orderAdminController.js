@@ -2,6 +2,7 @@ const db = require('../../config/db/connect');
 const util = require('node:util');
 const query = util.promisify(db.query).bind(db);
 const orderAdmin = require('../../models/admin/orderAdmin.model')
+const general = require('../../models/general.model')
 
 const ALLOWED_STATUSES = ['Chờ thanh toán', 'Đang giao hàng', 'Hoàn thành', 'Đã hủy'];
 
@@ -45,13 +46,29 @@ orderAdminController.getOrders = async (req, res) => {
             [...params, offset, limit]
         );
 
-        return res.status(200).json({
-            status: 'success',
-            page,
-            limit,
-            total,
-            totalPage,
+        const wantsJson = req.query.format === 'json' || (req.headers.accept && !req.headers.accept.includes('text/html'));
+        if (wantsJson) {
+            return res.status(200).json({
+                status: 'success',
+                page,
+                limit,
+                total,
+                totalPage,
+                orders,
+            });
+        }
+
+        const formatFunction = await general.formatFunction();
+        return res.status(200).render('admin/pages/orders_admin', {
+            title: 'QUẢN LÝ ĐƠN HÀNG',
+            admin: req.admin,
             orders,
+            currentStatus: status || '',
+            allowedStatuses: ALLOWED_STATUSES,
+            page,
+            totalPage,
+            total,
+            formatFunction,
         });
     } catch (err) {
         console.error('getOrders error:', err);

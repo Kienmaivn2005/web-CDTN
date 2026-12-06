@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="theme-color" content="#2a7ee4">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="shortcut icon" type="image/x-icon" href="/imgs/ico-logo-blue.png">
+	<link rel="stylesheet" href="/styles/admin/pages/dashboard_admin.css">
+	<title>TECHTWO.Admin - Quản lý đơn hàng</title>
+</head>
+
+<body>
+	<div class="grid-container">
+		<%- include('../partials/header_admin', title) %>
+		<%- include('../partials/sidebar_admin') %>
+
+		<main class="main-container">
+			<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+				<h2 style="margin:0;">Danh sách đơn hàng (<%= total %>)</h2>
+				<div style="display:flex;gap:8px;flex-wrap:wrap;">
+					<a href="/admin/orders_admin" style="padding:6px 12px;border-radius:6px;text-decoration:none;border:1px solid #2a7ee4;background:<%= !currentStatus ? '#2a7ee4' : '#fff' %>;color:<%= !currentStatus ? '#fff' : '#2a7ee4' %>;">Tất cả</a>
+					<% allowedStatuses.forEach(st => { %>
+					<a href="/admin/orders_admin?order_status=<%= encodeURIComponent(st) %>" style="padding:6px 12px;border-radius:6px;text-decoration:none;border:1px solid #2a7ee4;background:<%= currentStatus === st ? '#2a7ee4' : '#fff' %>;color:<%= currentStatus === st ? '#fff' : '#2a7ee4' %>;"><%= st %></a>
+					<% }) %>
+				</div>
+			</div>
+
+			<div style="overflow-x:auto;background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+				<table style="width:100%;border-collapse:collapse;font-size:14px;">
+					<thead>
+						<tr style="border-bottom:2px solid #eee;text-align:left;">
+							<th style="padding:10px;">Mã đơn</th>
+							<th style="padding:10px;">Khách hàng</th>
+							<th style="padding:10px;">SĐT</th>
+							<th style="padding:10px;">Tổng tiền</th>
+							<th style="padding:10px;">Phương thức</th>
+							<th style="padding:10px;">Thanh toán</th>
+							<th style="padding:10px;">Trạng thái</th>
+							<th style="padding:10px;">Thao tác</th>
+						</tr>
+					</thead>
+					<tbody>
+						<% orders.forEach(o => { %>
+						<tr style="border-bottom:1px solid #f0f0f0;">
+							<td style="padding:10px;"><strong>#DH00<%= o.order_id %></strong></td>
+							<td style="padding:10px;"><%= o.order_name %></td>
+							<td style="padding:10px;"><%= o.order_phone %></td>
+							<td style="padding:10px;"><%= formatFunction.toCurrency(o.order_total_after || 0) %></td>
+							<td style="padding:10px;"><%= o.paying_method_name || '-' %></td>
+							<td style="padding:10px;">
+								<select class="paid-select" data-id="<%= o.order_id %>" style="padding:4px 8px;border-radius:4px;border:1px solid #ccc;">
+									<option value="0" <%= o.order_is_paid ? '' : 'selected' %>>Chưa thanh toán</option>
+									<option value="1" <%= o.order_is_paid ? 'selected' : '' %>>Đã thanh toán</option>
+								</select>
+							</td>
+							<td style="padding:10px;">
+								<select class="status-select" data-id="<%= o.order_id %>" style="padding:4px 8px;border-radius:4px;border:1px solid #ccc;">
+									<% allowedStatuses.forEach(st => { %>
+									<option value="<%= st %>" <%= o.order_status === st ? 'selected' : '' %>><%= st %></option>
+									<% }) %>
+								</select>
+							</td>
+							<td style="padding:10px;">
+								<button type="button" class="save-order-btn" data-id="<%= o.order_id %>" style="padding:6px 12px;border:none;border-radius:6px;background:#2a7ee4;color:#fff;cursor:pointer;">Lưu</button>
+							</td>
+						</tr>
+						<% }) %>
+					</tbody>
+				</table>
+			</div>
+		</main>
+	</div>
+
+	<script>
+		document.querySelectorAll('.save-order-btn').forEach(btn => {
+			btn.addEventListener('click', async () => {
+				const id = btn.getAttribute('data-id');
+				const statusEl = document.querySelector('.status-select[data-id="' + id + '"]');
+				const paidEl = document.querySelector('.paid-select[data-id="' + id + '"]');
+				const orig = btn.textContent;
+				btn.textContent = '...';
+				try {
+					const res = await fetch('/admin/orders_admin/update-status', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({
+							order_id: Number(id),
+							order_status: statusEl.value,
+							order_is_paid: Number(paidEl.value)
+						})
+					});
+					const data = await res.json();
+					if (data.status === 'success') {
+						btn.textContent = 'Đã lưu!';
+						btn.style.background = '#0f8a43';
+						setTimeout(() => { btn.textContent = orig; btn.style.background = '#2a7ee4'; }, 1500);
+					} else {
+						alert(data.message || 'Lỗi cập nhật');
+						btn.textContent = orig;
+					}
+				} catch (e) {
+					alert('Lỗi kết nối');
+					btn.textContent = orig;
+				}
+			});
+		});
+	</script>
+</body>
+
+</html>
