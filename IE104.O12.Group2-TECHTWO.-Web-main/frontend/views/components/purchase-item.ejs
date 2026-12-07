@@ -143,12 +143,10 @@
 				<a href="/order/payment?paying_method_id=<%= purchaseHistory.paying_method_id %>&order_id=<%= purchaseHistory.order_id %>">
 					<div class="btn btn--filled pri">Thanh toán</div>
 				</a>
-				<% } else if (purchaseHistory.order_status === 'Hoàn thành') { %>
+				<% } else if (purchaseHistory.order_status === 'Hoàn thành' || purchaseHistory.order_status === 'Đang giao hàng') { %>
 				<a href="/account/feedback?order_id=<%= purchaseHistory.order_id %>">
-					<div class="btn btn--filled pri"><%= (purchaseHistory.order_details[0].feedback != 0) ? 'Xem đánh giá':'Đánh giá'%></div>
+					<div class="btn btn--filled pri"><%= (purchaseHistory.order_details[0] && purchaseHistory.order_details[0].feedback != 0) ? 'Xem đánh giá' : 'Đánh giá' %></div>
 				</a>
-				<% } else if (purchaseHistory.order_status === 'Đang giao hàng') { %>
-				<div class="btn btn--filled pri disable">Đánh giá</div>
 				<% } %>
 			</div>
 

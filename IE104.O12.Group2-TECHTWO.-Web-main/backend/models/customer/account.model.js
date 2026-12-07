@@ -117,12 +117,12 @@ account.insertFeedbacks = async (customer_id, order_id, feedbacks) => {
         await util.promisify(connection.beginTransaction).bind(connection)()
         const orders = await run(
             `SELECT order_id FROM orders
-             WHERE order_id = ? AND customer_id = ? AND order_status = 'Hoàn thành'
+             WHERE order_id = ? AND customer_id = ? AND order_status IN ('Hoàn thành', 'Đang giao hàng')
              FOR UPDATE`,
             [order_id, customer_id]
         )
         if (!orders.length) {
-            const error = new Error('Chỉ có thể đánh giá sản phẩm trong đơn đã hoàn thành')
+            const error = new Error('Chỉ có thể đánh giá sản phẩm trong đơn đang giao hoặc đã hoàn thành')
             error.status = 409
             throw error
         }
