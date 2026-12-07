@@ -23,19 +23,19 @@ process.env.JWT_COOKIE_EXPIRES = process.env.JWT_COOKIE_EXPIRES || '7';
 const cookieParser = require('cookie-parser')
 
 // connect to db
-const db = require('./src/config/db/connect');
+const db = require('./backend/config/db/connect');
 const query = util.promisify(db.query).bind(db)
 
-const cfg = require('./src/config/index')
-const route = require('./src/routes/index')
-const orderController = require('./src/controllers/customer/orderController')
+const cfg = require('./backend/config/index')
+const route = require('./backend/routes/index')
+const orderController = require('./backend/controllers/customer/orderController')
 
 // set view engine
-app.set('views', path.join(__dirname, 'src', 'views'));
+app.set('views', path.join(__dirname, 'frontend', 'views'));
 app.set('view engine', 'ejs');
 
 // use static folder with browser & CDN caching
-app.use(express.static(path.join(__dirname, 'src', 'public'), {
+app.use(express.static(path.join(__dirname, 'frontend', 'public'), {
     maxAge: '7d',
     etag: true
 }))

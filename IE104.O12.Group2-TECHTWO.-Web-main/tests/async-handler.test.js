@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const asyncHandler = require('../src/middleware/asyncHandler')
+const asyncHandler = require('../backend/middleware/asyncHandler')
 
 test('forwards rejected async handlers to Express error middleware', async () => {
     const expected = new Error('request failed')

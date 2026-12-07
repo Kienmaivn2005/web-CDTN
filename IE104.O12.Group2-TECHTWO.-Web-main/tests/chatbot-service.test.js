@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { getAdvice, isProductRequest } = require('../src/services/chatbotService')
+const { getAdvice, isProductRequest } = require('../backend/services/chatbotService')
 
 test('routes shopping requests separately from general questions and understands follow-ups', () => {
     assert.equal(isProductRequest([

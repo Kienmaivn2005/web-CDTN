@@ -2,7 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 
 process.env.NODE_ENV = 'test'
-const order = require('../src/models/customer/order.model')
+const order = require('../backend/models/customer/order.model')
 
 test('rejects cart quantities outside the supported range before database access', async () => {
     await assert.rejects(

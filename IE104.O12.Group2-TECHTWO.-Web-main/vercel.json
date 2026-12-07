@@ -2,7 +2,7 @@
   "regions": ["sin1"],
   "functions": {
     "api/index.js": {
-      "includeFiles": "src/**"
+      "includeFiles": "{backend,frontend}/**"
     }
   },
   "headers": [

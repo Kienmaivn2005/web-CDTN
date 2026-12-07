@@ -5,7 +5,7 @@ const {
     getLatestBudget,
     getLatestCategoryId,
     parseBudgetVnd,
-} = require('../src/services/chatbot-utils')
+} = require('../backend/services/chatbot-utils')
 
 test('parses common Vietnamese budget formats', () => {
     assert.equal(parseBudgetVnd('Tôi có ngân sách 15 triệu đồng'), 15000000)

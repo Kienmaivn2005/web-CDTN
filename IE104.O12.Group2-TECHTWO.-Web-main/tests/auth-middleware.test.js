@@ -5,9 +5,9 @@ const previousNodeEnv = process.env.NODE_ENV
 process.env.NODE_ENV = 'test'
 const previousSecret = process.env.JWT_SECRET
 process.env.JWT_SECRET = 'test-secret-for-auth-middleware'
-const db = require('../src/config/db/connect')
-const authMiddleware = require('../src/middleware/authMiddleware')
-const adminMiddleware = require('../src/middleware/adminMiddleware')
+const db = require('../backend/config/db/connect')
+const authMiddleware = require('../backend/middleware/authMiddleware')
+const adminMiddleware = require('../backend/middleware/adminMiddleware')
 
 const originalQuery = db.query
 
