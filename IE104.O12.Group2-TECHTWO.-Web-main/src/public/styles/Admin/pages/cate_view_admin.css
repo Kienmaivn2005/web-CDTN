@@ -1,8 +1,8 @@
 @import url("/styles/general.css");
-@import url("/styles/admin/partials/sidebar_admin.css");
-@import url("/styles/admin/partials/header_admin.css");
-@import url("/styles/admin/components/pagination.css");
-@import url("/styles/admin/partials/breadcrumb.css");
+@import url("/styles/Admin/partials/sidebar_admin.css");
+@import url("/styles/Admin/partials/header_admin.css");
+@import url("/styles/Admin/components/pagination.css");
+@import url("/styles/Admin/partials/breadcrumb.css");
 
 body {
     background-color: var(--white);
