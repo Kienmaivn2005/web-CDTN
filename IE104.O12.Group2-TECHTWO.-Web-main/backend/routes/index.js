@@ -8,10 +8,14 @@ const orderRouter = require('./orderRouter')
 const searchRouter = require('./searchRouter')
 const generalRouter = require('./generalRouter')
 const chatbotRouter = require('./chatbotRouter')
+const apiRouter = require('./apiRouter')
 
 function route(app) {
 
+  app.use('/api', apiRouter)
   app.use('/admin', adminRouter)
+  app.use('/product', searchRouter)
+  app.use('/san-pham', searchRouter)
   app.use('/search', searchRouter)
   app.use('/order', orderRouter)
   app.use('/auth', authRouter)

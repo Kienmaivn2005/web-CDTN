@@ -1,170 +1,158 @@
 // Thêm "active" vào app-bar__element
-const appbarEle = document.querySelectorAll('.app-bar__element')
-appbarEle[2].classList.add('active')
+const appbarEle = document.querySelectorAll('.app-bar__element');
+if (appbarEle[2]) appbarEle[2].classList.add('active');
+
+function updateQueryAndReload(updates) {
+    const url = new URL(window.location.href);
+    Object.entries(updates).forEach(([key, val]) => {
+        if (val === null || val === undefined || val === '') {
+            url.searchParams.delete(key);
+        } else {
+            url.searchParams.set(key, val);
+        }
+    });
+    url.searchParams.delete('page');
+    window.location.href = url.toString();
+}
 
 const filterItems = document.querySelectorAll('.seacrh-result__filter-normal__content');
-
 let selectedFilterItem = null;
 
 filterItems.forEach(item => {
-    item.addEventListener('click', () => {
-        // Ẩn dropdown-content của thành phần trước đó (nếu có)
-        if (selectedFilterItem) {
+    item.addEventListener('click', (event) => {
+        if (event.target.closest('.dropdown-content')) return;
+        if (selectedFilterItem && selectedFilterItem !== item) {
             const prevDropdownContent = selectedFilterItem.querySelector('.dropdown-content');
-            prevDropdownContent.style.display = 'none';
+            if (prevDropdownContent) prevDropdownContent.style.display = 'none';
         }
 
-        // Đặt lại màu viền cho tất cả các thành phần
         filterItems.forEach(originalItem => {
             originalItem.style.borderColor = '';
             originalItem.style.color = '';
         });
 
-        // Thiết lập màu viền xanh cho thành phần hiện tại
         item.style.borderColor = 'var(--primary-color-1)';
         item.style.color = 'var(--primary-color-1)';
 
-        // Hiển thị dropdown-content liên quan
         const dropdownContent = item.querySelector('.dropdown-content');
-        dropdownContent.style.display = 'flex';
-
-        // Lưu trạng thái của thành phần hiện tại
+        if (dropdownContent) {
+            dropdownContent.style.display = dropdownContent.style.display === 'flex' ? 'none' : 'flex';
+        }
         selectedFilterItem = item;
     });
 });
 
-// Sự kiện click ngoài để đặt lại màu viền của tất cả các thành phần và ẩn dropdown-content
 document.body.addEventListener('click', function (event) {
-    const target = event.target;
-
-    // Kiểm tra xem có phải là thành phần seacrh-result__filter-normal__content không
-    const isFilterItem = target.closest('.seacrh-result__filter-normal__content');
-
+    const isFilterItem = event.target.closest('.seacrh-result__filter-normal__content');
     if (!isFilterItem) {
         filterItems.forEach(originalItem => {
             originalItem.style.borderColor = '';
             originalItem.style.color = '';
             const dropdownContent = originalItem.querySelector('.dropdown-content');
-            dropdownContent.style.display = 'none';
+            if (dropdownContent) dropdownContent.style.display = 'none';
         });
-
-        // Reset trạng thái của thành phần đang chọn
         selectedFilterItem = null;
     }
 });
 
-const brandItems = document.querySelectorAll('.seacrh-result__filter-brand__img');
+// Price filter buttons
+const applyPriceBtn = document.getElementById('apply-price-filter');
+const clearPriceBtn = document.getElementById('clear-price-filter');
+if (applyPriceBtn) {
+    applyPriceBtn.addEventListener('click', () => {
+        const checked = document.querySelector('input[name="priceRange"]:checked');
+        updateQueryAndReload({ priceRange: checked ? checked.value : '' });
+    });
+}
+if (clearPriceBtn) {
+    clearPriceBtn.addEventListener('click', () => {
+        updateQueryAndReload({ priceRange: '' });
+    });
+}
 
-brandItems.forEach(item => {
-    // Sử dụng biến để theo dõi trạng thái của mỗi thành phần
-    let isItemSelected = false;
+// Brand filter dropdown buttons
+const applyBrandBtn = document.getElementById('apply-brand-filter');
+const clearBrandBtn = document.getElementById('clear-brand-filter');
+if (applyBrandBtn) {
+    applyBrandBtn.addEventListener('click', () => {
+        const checked = document.querySelector('input[name="brandFilter"]:checked');
+        updateQueryAndReload({ brand: checked ? checked.value : '' });
+    });
+}
+if (clearBrandBtn) {
+    clearBrandBtn.addEventListener('click', () => {
+        updateQueryAndReload({ brand: '' });
+    });
+}
 
-    item.addEventListener('click', () => {
-        // Nếu đã chọn, hủy chọn và đặt lại màu viền
-        if (isItemSelected) {
-            item.style.borderColor = '';
-            isItemSelected = false;
-        } else {
-            // Nếu chưa chọn, đặt màu viền xanh và đánh dấu là đã chọn
-            item.style.borderColor = 'var(--primary-color-1)';
-            isItemSelected = true;
+// Brand logo quick-filter
+document.querySelectorAll('.seacrh-result__filter-brand__content[data-brand]').forEach(card => {
+    card.addEventListener('click', () => {
+        const brand = card.getAttribute('data-brand');
+        const currentUrl = new URL(window.location.href);
+        const currentBrand = currentUrl.searchParams.get('brand') || '';
+        updateQueryAndReload({ brand: currentBrand.toLowerCase() === brand.toLowerCase() ? '' : brand });
+    });
+});
+
+// Discount checkbox
+const discountCheck = document.getElementById('form-check-input__discount');
+if (discountCheck) {
+    discountCheck.addEventListener('change', () => {
+        updateQueryAndReload({ discount: discountCheck.checked ? 'true' : '' });
+    });
+}
+
+const discountCheckPhone = document.getElementById('form-check-input__discount-phone');
+if (discountCheckPhone) {
+    discountCheckPhone.addEventListener('change', () => {
+        updateQueryAndReload({ discount: discountCheckPhone.checked ? 'true' : '' });
+    });
+}
+
+// Sort dropdown
+const sortItem = document.querySelector('.seacrh-result__sort');
+if (sortItem) {
+    sortItem.addEventListener('click', (event) => {
+        if (event.target.closest('.dropdown-content--sort')) return;
+        const dropdownContent = sortItem.querySelector('.dropdown-content--sort');
+        if (dropdownContent) {
+            dropdownContent.style.display = dropdownContent.style.display === 'flex' ? 'none' : 'flex';
         }
     });
-});
 
-
-const sortItem = document.querySelector('.seacrh-result__sort');
-let sortedFilterItem = null;
-
-sortItem.addEventListener('click', () => {
-    // Ẩn dropdown-content của thành phần trước đó (nếu có)
-    if (sortedFilterItem) {
-        const prevDropdownContent = sortedFilterItem.querySelector('.dropdown-content--sort');
-        prevDropdownContent.style.display = 'none';
-    }
-
-    // Đặt lại màu viền cho tất cả các thành phần
-    filterItems.forEach(originalItem => {
-        originalItem.style.borderColor = '';
-        originalItem.style.color = '';
+    document.body.addEventListener('click', function (event) {
+        if (!event.target.closest('.seacrh-result__sort')) {
+            const dropdownContent = sortItem.querySelector('.dropdown-content--sort');
+            if (dropdownContent) dropdownContent.style.display = 'none';
+        }
     });
+}
 
-    // Thiết lập màu viền xanh cho thành phần hiện tại
-    sortItem.style.borderColor = 'var(--primary-color-1)';
-    sortItem.style.color = 'var(--primary-color-1)';
-
-    // Hiển thị dropdown-content liên quan
-    const dropdownContent = sortItem.querySelector('.dropdown-content--sort');
-    dropdownContent.style.display = 'flex';
-
-    // Lưu trạng thái của thành phần hiện tại
-    sortedFilterItem = sortItem;
+document.querySelectorAll('.sort-option').forEach(radio => {
+    radio.addEventListener('change', () => {
+        updateQueryAndReload({ sort: radio.value });
+    });
 });
 
-// Sự kiện click ngoài để đặt lại màu viền của tất cả các thành phần và ẩn dropdown-content
-document.body.addEventListener('click', function (event) {
-    const target = event.target;
-    const isSortItem = target.closest('.seacrh-result__sort');
-    if (!isSortItem) {
-        sortItem.style.borderColor = '';
-        sortItem.style.color = '';
-        const dropdownContent = sortItem.querySelector('.dropdown-content--sort');
-        dropdownContent.style.display = 'none';
-        sortedFilterItem = null;
-    }
-});
-//thành phần bộ lọc
-const dropdownItems = document.querySelectorAll('.filter-label');
-dropdownItems.forEach((btn) => {
-    btn.onclick = function () {
-        btn.classList.add('active');
-    };
-});
-
-
-//sort-phone
-const sortBtns = document.querySelectorAll('.seacrh-result__sort--disable');
-let currentActiveBtn = sortBtns[0]; // Mặc định chọn phần tử đầu tiên
-
-currentActiveBtn.classList.add('active'); // Thêm class active mặc định
-
-sortBtns.forEach((btn) => {
-    btn.onclick = function () {
-        // Bỏ class 'active' khỏi phần tử hiện tại
-        currentActiveBtn.classList.remove('active');
-
-        // Thêm class 'active' vào phần tử được click
-        btn.classList.add('active');
-
-        // Gán phần tử hiện tại là phần tử mới được click
-        currentActiveBtn = btn;
-    };
-});
-
-//popup
+// Mobile popup filter
 const modalBtn = document.getElementById('btn-filter');
 const modals = document.querySelectorAll('.filter-popup');
 const cancelBtn = document.getElementById('btn-filter-cancel');
 
-// Open the modal when the button is clicked
-modalBtn.onclick = function () {
-    modals.forEach((modal) => {
-        modal.classList.add('show');
-    });
-};
-
-// Close the modal when the cancel button is clicked
-cancelBtn.onclick = function () {
-    modals.forEach((modal) => {
-        modal.classList.remove('show');
-    });
-};
-
-// Close the modal when clicking anywhere on the window
+if (modalBtn) {
+    modalBtn.onclick = function () {
+        modals.forEach(modal => modal.classList.add('show'));
+    };
+}
+if (cancelBtn) {
+    cancelBtn.onclick = function (e) {
+        e.preventDefault();
+        updateQueryAndReload({ priceRange: '', brand: '', discount: '', sort: '' });
+    };
+}
 window.onclick = function (e) {
-    modals.forEach((modal) => {
-        if (e.target === modal) {
-            modal.classList.remove('show');
-        }
+    modals.forEach(modal => {
+        if (e.target === modal) modal.classList.remove('show');
     });
 };

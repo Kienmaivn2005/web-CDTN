@@ -43,7 +43,7 @@ body {
 .policies__section {
     padding: 20px 0;
     border-bottom: 1px solid var(--outline-gray);
-    scroll-margin-top: 24px;
+    scroll-margin-top: 175px;
 }
 
 .policies__section:last-child {

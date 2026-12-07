@@ -1,4 +1,4 @@
-<div class="comment-container">
+<div class="comment-container" data-rate="<%= Math.round(feedback.feedback_rate || 0) %>" data-has-image="<%= feedback.feedback_img_name ? '1' : '0' %>">
 	<div class="comment__info">
 		<img class="comment__avatar" src="/imgs/user_avt_img/<%= feedback.user_avt_img ?? 'default.png' %>" alt="avatar">
 		<div>

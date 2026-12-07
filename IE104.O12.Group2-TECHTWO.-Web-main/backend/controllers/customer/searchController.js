@@ -27,9 +27,13 @@ searchController.results = async (req, res) => {
     })
 }
 
-// [GET] /search/:productId
+// [GET] /product/:productId | /san-pham/:slug | /search/:productId
 searchController.detail = async (req, res) => {
-    const product_variant_id = req.params.product_variant_id
+    const rawParam = String(req.params.product_variant_id || '')
+    const product_variant_id = parseInt(rawParam, 10)
+    if (!Number.isSafeInteger(product_variant_id) || product_variant_id < 1) {
+        return res.status(404).render('./pages/site/404-error')
+    }
     let header = await index.header(req)
     let header_user = await index.header_user(req)
     let formatFunction = await general.formatFunction()

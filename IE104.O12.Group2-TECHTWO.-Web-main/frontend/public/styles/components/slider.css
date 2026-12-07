@@ -1,59 +1,193 @@
 .slider {
     width: 100%;
+    max-width: 100%;
     height: 400px;
-    margin: 156px auto 0;
+    margin: 154px auto 0;
     position: relative;
     overflow: hidden;
 }
 
 .slider .list {
     position: absolute;
-    max-width: max-content;
+    width: 100%;
     height: 100%;
     left: 0;
     top: 0;
     display: flex;
-    transition: 1s;
+    transition: left 0.8s ease;
 }
 
 .slider .item {
-    width: 100vw;
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
 }
 
 .slider .list img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
+}
+
+.hero-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 28px 72px;
+    box-sizing: border-box;
+    text-decoration: none;
+    color: #ffffff;
+}
+
+.hero-banner--sale {
+    background: linear-gradient(120deg, #0b3b8c 0%, #2a7ee4 55%, #00b4d8 100%);
+}
+
+.hero-banner--inverter {
+    background: linear-gradient(120deg, #092a3b 0%, #1559ab 55%, #1d8cf8 100%);
+}
+
+.hero-banner--tech {
+    background: linear-gradient(120deg, #1e1b4b 0%, #3730a3 55%, #2a7ee4 100%);
+}
+
+.hero-banner--service {
+    background: linear-gradient(120deg, #064e3b 0%, #0f766e 55%, #2a7ee4 100%);
+}
+
+.hero-banner__inner {
+    width: 100%;
+    max-width: 1152px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.hero-banner__copy {
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hero-banner__tag {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+}
+
+.hero-banner__copy h2 {
+    font-size: 2.35rem;
+    line-height: 1.2;
+    font-weight: 800;
+    margin: 0;
+    color: #ffffff;
+}
+
+.hero-banner__copy h2 span {
+    color: #ffd166;
+}
+
+.hero-banner__copy p {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.hero-banner__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    margin-top: 6px;
+    padding: 10px 22px;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1559ab;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.hero-banner__badge {
+    flex-shrink: 0;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ff4d4f, #d0021c);
+    border: 5px solid rgba(255, 255, 255, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+    transform: rotate(-6deg);
+}
+
+.hero-banner__badge--gold {
+    background: linear-gradient(145deg, #fbb72c, #f09235);
+}
+
+.hero-banner__badge--green {
+    background: linear-gradient(145deg, #10b981, #047857);
+}
+
+.hero-banner__badge strong {
+    font-size: 2.6rem;
+    line-height: 1;
+    color: #ffffff;
+}
+
+.hero-banner__badge span {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-top: 4px;
+    color: #ffffff;
 }
 
 .slider .buttons {
     position: absolute;
     top: 45%;
-    left: 5%;
-    width: 90%;
+    left: 2%;
+    width: 96%;
     display: flex;
     justify-content: space-between;
+    pointer-events: none;
 }
 
 .slider .buttons button {
-    width: 50px;
-    height: 50px;
+    pointer-events: auto;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
-    background-color: #fff5;
+    background-color: rgba(0, 0, 0, 0.35);
     color: #fff;
     border: none;
-    font-family: 'Times New Roman', Times, serif;
-    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .slider .buttons button:hover {
     cursor: pointer;
-    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+    background-color: rgba(0, 0, 0, 0.55);
 }
 
 .slider .dots {
     position: absolute;
-    bottom: 10px;
+    bottom: 12px;
     left: 0;
     color: #fff;
     width: 100%;
@@ -63,7 +197,6 @@
     justify-content: center;
 }
 
-
 .slider .dots:hover {
     cursor: pointer;
 }
@@ -72,26 +205,69 @@
     list-style: none;
     width: 10px;
     height: 10px;
-    background-color: #fff;
+    background-color: rgba(255, 255, 255, 0.65);
     margin: 3px;
     border-radius: 20px;
-    transition: 0.5s;
+    transition: 0.4s;
 }
 
 .slider .dots li.active {
     width: 30px;
+    background-color: #ffffff;
 }
 
 @media screen and (max-width: 48rem) {
     .slider {
-        height: 300px;
+        height: 310px;
         margin-top: 140px;
+    }
+
+    .hero-banner {
+        padding: 20px 44px;
+    }
+
+    .hero-banner__copy h2 {
+        font-size: 1.65rem;
+    }
+
+    .hero-banner__copy p {
+        font-size: 0.9rem;
+    }
+
+    .hero-banner__badge {
+        width: 120px;
+        height: 120px;
+    }
+
+    .hero-banner__badge strong {
+        font-size: 1.85rem;
     }
 }
 
 @media screen and (max-width: 26rem) {
     .slider {
-        height: 250px;
+        height: 240px;
         margin-top: 112px;
+    }
+
+    .hero-banner {
+        padding: 16px 24px;
+    }
+
+    .hero-banner__badge {
+        display: none;
+    }
+
+    .hero-banner__copy h2 {
+        font-size: 1.3rem;
+    }
+
+    .hero-banner__copy p {
+        font-size: 0.82rem;
+    }
+
+    .hero-banner__cta {
+        padding: 7px 14px;
+        font-size: 0.85rem;
     }
 }

@@ -3,7 +3,7 @@
 		<div class="header__nav-container">
 			<div class="header__support-info">
 				<div class="dropdown-help">
-					<a href="#">
+					<a href="/policies#privacy-support">
 						<span class="material-symbols-outlined">help</span>
 						Hỗ trợ
 					</a>
@@ -14,7 +14,7 @@
 						</div>
 					</div>
 				</div>
-				<a href="#" class="header__support-info__hotline">
+				<a href="tel:1900123789" class="header__support-info__hotline">
 					<span class="material-symbols-outlined">call</span>
 					Hotline: 1900 123 789
 				</a>
@@ -107,7 +107,7 @@
 				<a href="/notification/order" class="noti--disable">
 					<span class="material-symbols-outlined" title="Thông báo">notifications</span>
 				</a>
-				<a href="#" class="help--disable">
+				<a href="/policies#privacy-support" class="help--disable">
 					<span class="material-symbols-outlined" title="Hỗ trợ">help</span>
 				</a>
 			</div>
@@ -119,6 +119,9 @@
 
 	<div class="header__container">
 		<div class="header__main">
+			<button type="button" class="header__hamburger" id="mobileMenuToggle" aria-label="Mở menu danh mục" aria-expanded="false">
+				<span class="material-symbols-outlined">menu</span>
+			</button>
 			<a href="/">
 				<img class="header__logo" src="/imgs/logo-blue.png" alt="TECHTWO.">
 			</a>
@@ -214,7 +217,7 @@
 						<% if(cate.category_count) { %>
 						<div class="cate-dropdown__product">
 							<% cate.bestSellerProductsOfCates.forEach(product => { %>
-							<a href="/search/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
+							<a href="/product/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
 								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>">
 								<div class="cate-dropdown__product-rating">
 									<% if (product.product_rate) { %>
@@ -283,7 +286,7 @@
 						<% if(cate.category_count) { %>
 						<div class="cate-dropdown__product">
 							<% cate.bestSellerProductsOfCates.forEach(product => { %>
-							<a href="/search/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
+							<a href="/product/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
 								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>">
 								<div class="cate-dropdown__product-rating">
 									<% if (product.product_rate) { %>
@@ -353,7 +356,7 @@
 						<% if(cate.category_count) { %>
 						<div class="cate-dropdown__product">
 							<% cate.bestSellerProductsOfCates.forEach(product => { %>
-							<a href="/search/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
+							<a href="/product/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
 								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>">
 								<div class="cate-dropdown__product-rating">
 									<% if (product.product_rate) { %>
@@ -423,7 +426,7 @@
 						<% if(cate.category_count) { %>
 						<div class="cate-dropdown__product">
 							<% cate.bestSellerProductsOfCates.forEach(product => { %>
-							<a href="/search/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
+							<a href="/product/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
 								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>">
 								<div class="cate-dropdown__product-rating">
 									<% if (product.product_rate) { %>
@@ -484,5 +487,43 @@
 			</a>
 		</li>
 	</ul>
+
+	<div class="mobile-menu-drawer" id="mobileMenuDrawer" hidden>
+		<div class="mobile-menu-drawer__backdrop" id="mobileMenuBackdrop"></div>
+		<nav class="mobile-menu-drawer__panel" aria-label="Menu di động">
+			<div class="mobile-menu-drawer__header">
+				<strong>Danh mục &amp; Tiện ích</strong>
+				<button type="button" id="mobileMenuClose" aria-label="Đóng menu">
+					<span class="material-symbols-outlined">close</span>
+				</button>
+			</div>
+			<div class="mobile-menu-drawer__body">
+				<% const mobileGroups = [
+					{ label: 'Điện máy', type: 'Điện máy' },
+					{ label: 'Điện tử', type: 'Điện tử' },
+					{ label: 'Nhà bếp', type: 'Đồ dùng nhà bếp' },
+					{ label: 'Gia dụng', type: 'Gia dụng' }
+				]; %>
+				<% mobileGroups.forEach(group => { %>
+				<details class="mobile-menu-group">
+					<summary><%= group.label %></summary>
+					<div class="mobile-menu-group__links">
+						<% header.cates.forEach(cate => { %>
+						<% if (cate.categorry_type == group.type) { %>
+						<a href="/search/results?category_id=<%= cate.category_id %>"><%= cate.category_name %> (<%= cate.category_count %>)</a>
+						<% } %>
+						<% }) %>
+					</div>
+				</details>
+				<% }) %>
+				<a href="/search/results?hotProduct=true" class="mobile-menu-link">Sản phẩm HOT</a>
+				<a href="/search/results?discount=true" class="mobile-menu-link">Khuyến mãi</a>
+				<a href="/about-us" class="mobile-menu-link">Về chúng tôi</a>
+				<a href="/policies#warranty" class="mobile-menu-link">Chính sách bảo hành</a>
+				<a href="/policies#delivery" class="mobile-menu-link">Giao hàng &amp; Lắp đặt</a>
+				<a href="/policies#returns" class="mobile-menu-link">Đổi trả 1-đổi-1</a>
+			</div>
+		</nav>
+	</div>
 
 </header>

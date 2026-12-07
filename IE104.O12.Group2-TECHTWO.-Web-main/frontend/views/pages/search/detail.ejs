@@ -11,7 +11,7 @@
 	<link rel="shortcut icon" type="image/x-icon" href="/imgs/ico-logo-blue.png">
 	<link rel="stylesheet" href="/styles/pages/search/detail.css">
 
-	<title>TECHTWO. <%= productInfo.product_name %></title>
+	<title><%= productInfo.product_name %> | TECHTWO - Hệ thống Siêu thị Điện máy & Gia dụng</title>
 </head>
 
 <body>
@@ -95,7 +95,7 @@
 						<div>
 							<% variantProducts.forEach(variant => { %>
 							<input type="hidden" name="product_variant_id" value="<%= productInfo.product_variant_id %>">
-							<a class="<%= (variant.product_variant_id == product_variant_id) ? 'variant-selected':'' %>" href="/search/<%= variant.product_variant_id %>?category_id=<%= productInfo.category_id %>">
+							<a class="<%= (variant.product_variant_id == product_variant_id) ? 'variant-selected':'' %>" href="/product/<%= variant.product_variant_id %>?category_id=<%= productInfo.category_id %>">
 								<span class="variant__title"><%= variant.product_variant_name ?? 'null' %></span>
 								<span class="variant__price"><%= formatFunction.toCurrency(variant.product_variant_price) ?? 'null' %></span>
 							</a>
@@ -120,7 +120,7 @@
 					<div class="detail__promo promo">
 						<div class="promo__header">
 							<div>
-								<p>Mua đi bạn ơi!</p>
+								<p>Giá ưu đãi online:</p>
 								<% const discountedPrice = Math.round(variant.product_variant_price - variant.product_variant_price * (variant.discount_amount / 100)) %>
 								<h2><%= formatFunction.toCurrency(discountedPrice) ?? 'null' %></h2>
 								<p><del><%= formatFunction.toCurrency(variant.product_variant_price) ?? 'null' %>đ</del> giảm đến <%= variant.discount_amount ?? 'null' %>%</p>
@@ -138,21 +138,21 @@
 							<ol class="promo__list">
 								<li>Giao hàng nhanh chóng (tùy khu vực).</li>
 								<li>Mua càng nhiều, ưu đãi càng cao.</li>
-								<li>Cơ hội trúng Iphone 15 mỗi ngày, áp dụng từ ngày 30/02/2024.</li>
-								<li>Chi bán online.</li>
+								<li>Ưu đãi tặng phiếu mua hàng trị giá 500.000đ, áp dụng đến ngày 31/12/2026.</li>
+								<li>Chỉ bán online.</li>
 							</ol>
 							<div>
 								<button type="button" class="detail__add-btn">Thêm giỏ hàng</button>
 								<button type="button" class="detail__buy-btn">MUA NGAY</button>
 							</div>
-							<p class="promo__contact">Hoặc gọi đặt mua ngay: <span>0123456789</span> (7:30 - 22:00)</p>
+							<p class="promo__contact">Hoặc gọi đặt mua ngay: <span>1900 123 789</span> (7:30 - 22:00)</p>
 						</div>
 					</div>
 					<% } else { %>
 					<div class="detail__promo promo promo__no-discount">
 						<div class="promo__header">
 							<div>
-								<p>Mua đi bạn ơi!</p>
+								<p>Giá ưu đãi online:</p>
 								<h2><%= formatFunction.toCurrency(variant.product_variant_price) ?? 'null' %></h2>
 							</div>
 							<div>
@@ -164,14 +164,14 @@
 							<ol class="promo__list">
 								<li>Giao hàng nhanh chóng (tùy khu vực)</li>
 								<li>Mua càng nhiều, ưu đãi càng cao</li>
-								<li>Cơ hội trúng Iphone 15 mỗi ngày, áp dụng từ ngày 30/02/2024</li>
+								<li>Ưu đãi tặng phiếu mua hàng trị giá 500.000đ, áp dụng đến ngày 31/12/2026</li>
 								<li>Chỉ bán online</li>
 							</ol>
 							<div>
 								<button type="button" class="detail__add-btn">Thêm giỏ hàng</button>
 								<button type="button" class="detail__buy-btn">MUA NGAY</button>
 							</div>
-							<p class="promo__contact">Hoặc gọi đặt mua ngay: <span>0123456789</span> (7:30 - 22:00)</p>
+							<p class="promo__contact">Hoặc gọi đặt mua ngay: <span>1900 123 789</span> (7:30 - 22:00)</p>
 						</div>
 					</div>
 					<% } %>
@@ -184,24 +184,54 @@
 				<div class="detail--left">
 					<div class="detail__description description">
 						<div class="description__item">
-							<h2>Thông tin sản phẩm</h2>
-							<%- productInfo.product_description ?? 'null' %>
+							<h2>Đặc điểm nổi bật &amp; Thông tin sản phẩm</h2>
+							<% if (productInfo.product_description && productInfo.product_description !== 'null') { %>
+							<%- productInfo.product_description %>
+							<% } else { %>
+							<p><strong><%= productInfo.product_name %></strong> là sản phẩm chính hãng thuộc danh mục <strong><%= productInfo.category_name || 'Điện máy - Gia dụng' %></strong> được phân phối tại hệ thống siêu thị TECHTWO.</p>
+							<ul>
+								<li>Thiết kế hiện đại, tối ưu không gian sống và tiết kiệm điện năng hiệu quả.</li>
+								<li>Vận hành êm ái, bền bỉ theo tiêu chuẩn chất lượng chính hãng.</li>
+								<li>Hỗ trợ giao hàng nhanh, lắp đặt miễn phí tận nhà và bảo hành chính hãng <%= productInfo.product_period ?? 24 %> tháng.</li>
+							</ul>
+							<% } %>
 						</div>
 					</div>
 				</div>
 
 				<div class="detail--right">
-					<% if (productDetails) { %>
 					<div class="detail__specification specification">
 						<h2>Thông số kỹ thuật</h2>
+						<% if (productDetails && productDetails.length > 0) { %>
 						<% productDetails.forEach(product => { %>
 						<div class="specification__item">
-							<p class="specification__type"><%= product.product_detail_name ?? 'null' %></p>
-							<p class="specification__info"><%= product.product_detail_value ?? 'null' %></p>
+							<p class="specification__type"><%= product.product_detail_name ?? 'Thông số' %></p>
+							<p class="specification__info"><%= product.product_detail_value ?? '-' %></p>
 						</div>
 						<% }) %>
+						<% } else { %>
+						<div class="specification__item">
+							<p class="specification__type">Công suất</p>
+							<p class="specification__info">Tiêu chuẩn tiết kiệm điện</p>
+						</div>
+						<div class="specification__item">
+							<p class="specification__type">Khối lượng / Dung tích</p>
+							<p class="specification__info"><%= productInfo.product_variant_name ?? 'Theo phiên bản tiêu chuẩn' %></p>
+						</div>
+						<div class="specification__item">
+							<p class="specification__type">Công nghệ Inverter</p>
+							<p class="specification__info">Inverter tiết kiệm năng lượng</p>
+						</div>
+						<div class="specification__item">
+							<p class="specification__type">Xuất xứ</p>
+							<p class="specification__info"><%= productInfo.supplier_name ? 'Chính hãng ' + productInfo.supplier_name : 'Chính hãng' %></p>
+						</div>
+						<div class="specification__item">
+							<p class="specification__type">Thời gian bảo hành</p>
+							<p class="specification__info"><%= productInfo.product_period ?? 24 %> tháng chính hãng</p>
+						</div>
+						<% } %>
 					</div>
-					<% } %>
 				</div>
 			</div>
 			<button onclick="showAll(event)" class="detail__more-btn" type="button">Xem thêm</button>
@@ -245,13 +275,70 @@
 				<% productFeedbacks.forEach(feedback => { %>
 				<%- include('../../components/comment', { feedback: feedback, toDDMMYYYY: formatFunction.toDDMMYYYY }) %>
 				<% }) %>
-				<% if (productFeedbacks.length > 5) { %>
-				<% } %>
 				<% } else { %>
 				<img class="comment__not-found" src="/imgs/nothing-result.png" alt="">
-				<h2 class="comment__not-found-noti">Không tìm thấy đánh giá nào!</h2>
+				<h2 class="comment__not-found-noti">Chưa có đánh giá nào cho sản phẩm này!</h2>
 				<% } %>
 			</div>
+
+			<form id="review-form" style="margin-top:20px;padding:16px;border:1px solid #eaeaea;border-radius:10px;background:#fafafa;">
+				<h3 style="margin-bottom:10px;">Gửi nhận xét của bạn</h3>
+				<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+					<label for="review-rating"><strong>Đánh giá:</strong></label>
+					<select id="review-rating" name="rating" style="padding:6px 10px;border:1px solid #d1d5db;border-radius:6px;">
+						<option value="5">5 sao - Tuyệt vời</option>
+						<option value="4">4 sao - Tốt</option>
+						<option value="3">3 sao - Bình thường</option>
+						<option value="2">2 sao - Tạm được</option>
+						<option value="1">1 sao - Không hài lòng</option>
+					</select>
+				</div>
+				<textarea id="review-comment" name="comment" rows="3" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm..." required style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:10px;"></textarea>
+				<button type="submit" class="btn btn--filled pri" style="height:40px;">Gửi đánh giá</button>
+				<span id="review-status" style="margin-left:12px;font-size:14px;"></span>
+			</form>
+			<script>
+				(function () {
+					var form = document.getElementById('review-form');
+					if (!form) return;
+					form.addEventListener('submit', async function (e) {
+						e.preventDefault();
+						var statusEl = document.getElementById('review-status');
+						var rating = Number(document.getElementById('review-rating').value);
+						var comment = document.getElementById('review-comment').value.trim();
+						if (!comment) return;
+						statusEl.textContent = 'Đang gửi...';
+						try {
+							var res = await fetch('/api/products/<%= productInfo.product_id %>/reviews', {
+								method: 'POST',
+								headers: { 'Content-Type': 'application/json' },
+								body: JSON.stringify({
+									product_variant_id: Number(document.getElementById('product_variant_id').value),
+									rating: rating,
+									comment: comment
+								})
+							});
+							var data = await res.json();
+							if (res.status === 401) {
+								statusEl.style.color = '#d0021c';
+								statusEl.textContent = 'Vui lòng đăng nhập để gửi đánh giá.';
+								return;
+							}
+							if (data.status === 'success') {
+								statusEl.style.color = '#0f8a43';
+								statusEl.textContent = 'Cảm ơn bạn đã đánh giá! Đang tải lại...';
+								setTimeout(function () { location.reload(); }, 900);
+							} else {
+								statusEl.style.color = '#d0021c';
+								statusEl.textContent = data.message || 'Không thể gửi đánh giá.';
+							}
+						} catch (err) {
+							statusEl.style.color = '#d0021c';
+							statusEl.textContent = 'Lỗi kết nối máy chủ.';
+						}
+					});
+				})();
+			</script>
 		</section>
 
 	</main>

@@ -41,7 +41,7 @@ CREATE TABLE `admin` (
   `admin_address` text DEFAULT NULL,
   `admin_role` varchar(100) DEFAULT 'Owner',
   `admin_active` tinyint(1) DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_vietnamese_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 --
 -- Dumping data for table `admin`
@@ -61,7 +61,7 @@ CREATE TABLE `carts` (
   `product_variant_id` int(11) NOT NULL,
   `cart_quantity` int(11) NOT NULL,
   `cart_added_date` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_vietnamese_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 --
 -- Dumping data for table `carts`
@@ -100,7 +100,7 @@ CREATE TABLE `categories` (
   `categorry_type` varchar(50) NOT NULL DEFAULT 'Điện máy',
   `category_added_date` date NOT NULL DEFAULT current_timestamp(),
   `category_is_display` tinyint(1) NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_vietnamese_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 --
 -- Dumping data for table `categories`
@@ -141,7 +141,7 @@ INSERT INTO `categories` (`category_id`, `category_name`, `category_img`, `categ
 CREATE TABLE `customers` (
   `customer_id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_vietnamese_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 --
 -- Dumping data for table `customers`
@@ -177,7 +177,7 @@ CREATE TABLE `discounts` (
   `discount_amount` float NOT NULL,
   `discount_is_display` tinyint(1) NOT NULL DEFAULT 1,
   `discount_img` varchar(100) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_vietnamese_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 --
 -- Dumping data for table `discounts`
@@ -212,7 +212,7 @@ CREATE TABLE `feedbacks` (
   `feedback_rate` int(11) NOT NULL DEFAULT 5,
   `feedback_content` text DEFAULT 'Bạn chưa để lại lời nhận xét nào',
   `feedback_is_display` tinyint(1) NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_vietnamese_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 --
 -- Dumping data for table `feedbacks`

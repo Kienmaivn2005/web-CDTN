@@ -11,7 +11,7 @@
 	<link rel="shortcut icon" type="image/x-icon" href="/imgs/ico-logo-blue.png">
 	<link rel="stylesheet" href="/styles/pages/search/results.css">
 
-	<title>TECHTWO. Kết quả tìm kiếm</title>
+	<title>Kết quả tìm kiếm | TECHTWO - Hệ thống Siêu thị Điện máy &amp; Gia dụng</title>
 </head>
 
 <body>
@@ -21,143 +21,85 @@
 		<section class="seacrh-result__filter">
 			<div class="seacrh-result__filter-normal">
 				<h5 class="seacrh-result__filter-normal__title">Bộ lọc:</h5>
+				<% const activeFilters = productListResults.filters || {}; %>
 				<div class="seacrh-result__filter-normal__content">
-					<p>Giá</p>
+					<p>Giá<%= activeFilters.priceRange ? ' (Đang lọc)' : '' %></p>
 					<span class="material-symbols-outlined dropdown-button">expand_more</span>
-					<form action="/search/results" method="GET" class="dropdown-content">
+					<div class="dropdown-content" id="price-filter-dropdown">
 						<div class="filter-list">
 							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="less-than-5m" value="less-than-5m">
-								<label class="filter-label">Dưới 5 triệu</label>
+								<input class="filter-option" type="radio" name="priceRange" id="under-5m" value="under-5m" <%= activeFilters.priceRange === 'under-5m' ? 'checked' : '' %>>
+								<label for="under-5m" class="filter-label">Dưới 5 triệu</label>
 							</div>
 							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="5m-10m" value="5m-10m">
-								<label class="filter-label">Từ 5tr - 10tr</label>
+								<input class="filter-option" type="radio" name="priceRange" id="5m-10m" value="5m-10m" <%= activeFilters.priceRange === '5m-10m' ? 'checked' : '' %>>
+								<label for="5m-10m" class="filter-label">Từ 5tr - 10tr</label>
 							</div>
 							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="10m-15m" value="10m-15m">
-								<label class="filter-label">Từ 10tr - 15tr</label>
+								<input class="filter-option" type="radio" name="priceRange" id="10m-15m" value="10m-15m" <%= activeFilters.priceRange === '10m-15m' ? 'checked' : '' %>>
+								<label for="10m-15m" class="filter-label">Từ 10tr - 15tr</label>
 							</div>
 							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="15m-20m" value="15m-20m">
-								<label class="filter-label">Từ 15tr - 20tr</label>
+								<input class="filter-option" type="radio" name="priceRange" id="15m-20m" value="15m-20m" <%= activeFilters.priceRange === '15m-20m' ? 'checked' : '' %>>
+								<label for="15m-20m" class="filter-label">Từ 15tr - 20tr</label>
 							</div>
 							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="greater-than-20m" value="greater-than-20m">
-								<label class="filter-label">Trên 20 triệu</label>
+								<input class="filter-option" type="radio" name="priceRange" id="over-20m" value="over-20m" <%= activeFilters.priceRange === 'over-20m' ? 'checked' : '' %>>
+								<label for="over-20m" class="filter-label">Trên 20 triệu</label>
 							</div>
 						</div>
 						<div class="filter-dropdown__button">
-							<button class="btn btn--outlined pri" type="submit">
-								Hủy bộ lọc này
+							<button class="btn btn--outlined pri" type="button" id="clear-price-filter">
+								Hủy bộ lọc
 							</button>
-							<button class="btn btn--filled pri" type="submit">
-								Xem <strong>13</strong> sản phẩm
+							<button class="btn btn--filled pri" type="button" id="apply-price-filter">
+								Áp dụng
 							</button>
 						</div>
-					</form>
+					</div>
 				</div>
 
 				<div class="seacrh-result__filter-normal__content">
-					<p>Phân loại</p>
+					<p>Thương hiệu<%= activeFilters.brand ? ': ' + activeFilters.brand : '' %></p>
 					<span class="material-symbols-outlined dropdown-button">expand_more</span>
-					<div class="dropdown-content">
+					<div class="dropdown-content" id="brand-filter-dropdown">
 						<div class="filter-list">
+							<% ['LG', 'Sony', 'Panasonic', 'Electrolux', 'Samsung', 'Toshiba', 'Dell', 'Asus'].forEach(b => { %>
 							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="type1" value="type1">
-								<label for="type1" class="filter-label">Phân loại 1</label>
+								<input class="filter-option" type="radio" name="brandFilter" id="brand-<%= b %>" value="<%= b %>" <%= (activeFilters.brand || '').toLowerCase() === b.toLowerCase() ? 'checked' : '' %>>
+								<label for="brand-<%= b %>" class="filter-label"><%= b %></label>
 							</div>
-							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="type2" value="type2">
-								<label for="type2" class="filter-label">Phân loại 2</label>
-							</div>
-							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="type3" value="type3">
-								<label for="type3" class="filter-label">Phân loại 3</label>
-							</div>
-							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="type4" value="type">
-								<label for="type4" class="filter-label">Phân loại 4</label>
-							</div>
+							<% }) %>
 						</div>
 						<div class="filter-dropdown__button">
-							<button class="btn btn--outlined pri" type="submit">
-								Hủy bộ lọc này
+							<button class="btn btn--outlined pri" type="button" id="clear-brand-filter">
+								Tất cả hãng
 							</button>
-							<button class="btn btn--filled pri" type="submit">
-								Xem <strong>13</strong> sản phẩm
-							</button>
-						</div>
-					</div>
-				</div>
-				<div class="seacrh-result__filter-normal__content">
-					<p>Tiện ích</p>
-					<span class="material-symbols-outlined dropdown-button">expand_more</span>
-					<div class="dropdown-content">
-						<div class="filter-list">
-							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="extend1" value="extend1">
-								<label for="extend1" class="filter-label">Tiện ích 1</label>
-							</div>
-							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="extend2" value="extend2">
-								<label for="extend2" class="filter-label">Tiện ích 2</label>
-							</div>
-							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="extend3" value="extend3">
-								<label for="extend3" class="filter-label">Tiện ích 3</label>
-							</div>
-							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="extend4" value="extend4">
-								<label for="extend4" class="filter-label">Tiện ích 4</label>
-							</div>
-							<div class="dropdown-options">
-								<input class="filter-option" type="radio" id="extend5" value="extend5">
-								<label for="extend5" class="filter-label">Tiện ích 5</label>
-							</div>
-						</div>
-						<div class="filter-dropdown__button">
-							<button class="btn btn--outlined pri" type="submit">
-								Hủy bộ lọc này
-							</button>
-							<button class="btn btn--filled pri" type="submit">
-								Xem <strong>13</strong> sản phẩm
+							<button class="btn btn--filled pri" type="button" id="apply-brand-filter">
+								Áp dụng
 							</button>
 						</div>
 					</div>
 				</div>
 			</div>
-			<% if (productListResults.totalRow) { %>
 			<div class="seacrh-result__filter-brand">
 				<p class="seacrh-result__filter-brand__title">Thương hiệu:</p>
-				<div class="seacrh-result__filter-brand__content">
-					<img class="seacrh-result__filter-brand__img" src="/imgs/logo-brand/LG.png" alt="LG">
+				<% const brandLogos = [
+					{ name: 'LG', img: 'LG.png' },
+					{ name: 'Panasonic', img: 'panasonic.png' },
+					{ name: 'Samsung', img: 'samsung.png' },
+					{ name: 'Toshiba', img: 'toshiba.png' },
+					{ name: 'Sharp', img: 'sharp.png' },
+					{ name: 'Aqua', img: 'aqua.png' },
+					{ name: 'Casper', img: 'casper.png' },
+					{ name: 'Electrolux', img: 'electrolux.png' },
+				]; %>
+				<% brandLogos.forEach(b => { %>
+				<div class="seacrh-result__filter-brand__content" data-brand="<%= b.name %>">
+					<img class="seacrh-result__filter-brand__img <%= (activeFilters.brand || '').toLowerCase() === b.name.toLowerCase() ? 'active-brand' : '' %>" src="/imgs/logo-brand/<%= b.img %>" alt="<%= b.name %>" style="<%= (activeFilters.brand || '').toLowerCase() === b.name.toLowerCase() ? 'border: 2px solid var(--primary-color-1);' : '' %>">
 				</div>
-				<div class="seacrh-result__filter-brand__content">
-					<img class="seacrh-result__filter-brand__img" src="/imgs/logo-brand/panasonic.png" alt="Panasonic">
-				</div>
-				<div class="seacrh-result__filter-brand__content">
-					<img class="seacrh-result__filter-brand__img" src="/imgs/logo-brand/samsung.png" alt="Samsung">
-				</div>
-				<div class="seacrh-result__filter-brand__content">
-					<img class="seacrh-result__filter-brand__img" src="/imgs/logo-brand/toshiba.png" alt="Toshiba">
-				</div>
-				<div class="seacrh-result__filter-brand__content">
-					<img class="seacrh-result__filter-brand__img" src="/imgs/logo-brand/sharp.png" alt="Sharp">
-				</div>
-				<div class="seacrh-result__filter-brand__content">
-					<img class="seacrh-result__filter-brand__img" src="/imgs/logo-brand/aqua.png" alt="Aqua">
-				</div>
-				<div class="seacrh-result__filter-brand__content">
-					<img class="seacrh-result__filter-brand__img" src="/imgs/logo-brand/casper.png" alt="Casper">
-				</div>
-				<div class="seacrh-result__filter-brand__content">
-					<img class="seacrh-result__filter-brand__img" src="/imgs/logo-brand/electrolux.png" alt="Electrolux">
-				</div>
+				<% }) %>
 			</div>
-			<% } else { %>
-			<div></div>
-			<% } %>
 		</section>
 		<div class="seacrh-result__heading--disable">
 			<p class="seacrh-result__sort--disable">Nổi bật</p>
@@ -183,34 +125,51 @@
 				</p>
 				<% } %>
 				<div class="seacrh-result__form-check">
-					<input type="checkbox" class="form-check-input" value="something" id="form-check-input__discount">
+					<input type="checkbox" class="form-check-input" value="true" id="form-check-input__discount" <%= activeFilters.discount ? 'checked' : '' %>>
 					<label class="form-check-label" for="form-check-input__discount">Giảm giá</label>
 				</div>
 				<div class="seacrh-result__sort">
 					<p class="seacrh-result__sort-title">Sắp xếp theo:</p>
+					<%
+						const sortLabels = {
+							'hot': 'Nổi bật',
+							'sale': 'Bán chạy',
+							'price_asc': 'Giá thấp đến cao',
+							'price-a-to-z': 'Giá thấp đến cao',
+							'price_desc': 'Giá cao đến thấp',
+							'price-z-to-a': 'Giá cao đến thấp',
+							'rating': 'Đánh giá cao'
+						};
+						const currentSortLabel = sortLabels[activeFilters.sort] || 'Nổi bật';
+					%>
 					<div class="seacrh-result__sort-content">
-						<p>Nổi bật</p>
+						<p><%= currentSortLabel %></p>
 						<span class="material-symbols-outlined">expand_more</span>
 					</div>
 					<div class="dropdown-content--sort">
 						<div class="dropdown-options">
-							<input class="sort-option" type="radio" id="hot" name="sort" value="hot">
+							<input class="sort-option" type="radio" id="hot" name="sort" value="hot" <%= (!activeFilters.sort || activeFilters.sort === 'hot') ? 'checked' : '' %>>
 							<label for="hot" class="sort-label">Nổi bật</label>
 						</div>
 						<hr>
 						<div class="dropdown-options">
-							<input class="sort-option" type="radio" id="sale" name="sort" value="sale">
-							<label for="hot" class="sort-label">Bán chạy</label>
+							<input class="sort-option" type="radio" id="sale" name="sort" value="sale" <%= activeFilters.sort === 'sale' ? 'checked' : '' %>>
+							<label for="sale" class="sort-label">Bán chạy</label>
 						</div>
 						<hr>
 						<div class="dropdown-options">
-							<input class="sort-option" type="radio" id="price-z-to-a" name="sort" value="price-z-to-a">
-							<label for="hot" class="sort-label">Giá cao đến thấp</label>
+							<input class="sort-option" type="radio" id="price-z-to-a" name="sort" value="price_desc" <%= (activeFilters.sort === 'price_desc' || activeFilters.sort === 'price-z-to-a') ? 'checked' : '' %>>
+							<label for="price-z-to-a" class="sort-label">Giá cao đến thấp</label>
 						</div>
 						<hr>
 						<div class="dropdown-options">
-							<input class="sort-option" type="radio" id="price-a-to-z" name="sort" value="price-a-to-z">
-							<label for="hot" class="sort-label">Giá thấp đến cao</label>
+							<input class="sort-option" type="radio" id="price-a-to-z" name="sort" value="price_asc" <%= (activeFilters.sort === 'price_asc' || activeFilters.sort === 'price-a-to-z') ? 'checked' : '' %>>
+							<label for="price-a-to-z" class="sort-label">Giá thấp đến cao</label>
+						</div>
+						<hr>
+						<div class="dropdown-options">
+							<input class="sort-option" type="radio" id="rating" name="sort" value="rating" <%= activeFilters.sort === 'rating' ? 'checked' : '' %>>
+							<label for="rating" class="sort-label">Đánh giá cao</label>
 						</div>
 					</div>
 				</div>

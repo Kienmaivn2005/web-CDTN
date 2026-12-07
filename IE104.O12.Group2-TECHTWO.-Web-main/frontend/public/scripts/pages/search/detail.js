@@ -2,17 +2,29 @@
 function chooseOption(event) {
     const buttons = document.querySelectorAll('.filter__option button')
     buttons.forEach(button => {
-        if (button.style.fontWeight == '500') {
-            button.style.border = '1px solid var(--outline-gray)'
-            button.style.fontWeight = '400'
-            button.style.color = 'var(--black)'
-        }
+        button.style.border = '1px solid var(--outline-gray)'
+        button.style.fontWeight = '400'
+        button.style.color = 'var(--black)'
     })
 
     const target = event.currentTarget
     target.style.border = '1px solid var(--dollar-red)'
     target.style.fontWeight = '500'
     target.style.color = 'var(--dollar-red)'
+
+    const label = target.textContent.trim().toLowerCase()
+    const comments = document.querySelectorAll('.comments__list .comment-container')
+    comments.forEach(item => {
+        const rate = item.getAttribute('data-rate')
+        const hasImage = item.getAttribute('data-has-image') === '1'
+        let visible = true
+        if (label === 'hình ảnh') visible = hasImage
+        else if (label.includes('sao')) {
+            const star = label.charAt(0)
+            visible = rate === star
+        }
+        item.style.display = visible ? '' : 'none'
+    })
 }
 
 // open images modal
@@ -175,7 +187,7 @@ addCartBtn.addEventListener('click', function firstAddCart (event) {
                                         }
 
                                         dropdownCartItem.innerHTML =
-                                            `<a href="/search/${cartItem.product_variant_id}?category_id=${cartItem.category_id}" class="cart-dropdown__main">
+                                            `<a href="/product/${cartItem.product_variant_id}?category_id=${cartItem.category_id}" class="cart-dropdown__main">
                                                 <img class="cart-dropdown__img" src="/imgs/product_image/P${cartItem.product_id}/${cartItem.product_avt_img}" alt="${cartItem.product_name}">
                                                 <div class="cart-dropdown__content">
                                                     <span class="cart-dropdown__product-name">${cartItem.product_name}</span>

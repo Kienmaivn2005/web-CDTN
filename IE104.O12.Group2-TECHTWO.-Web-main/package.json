@@ -7,7 +7,8 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test",
-    "start": "nodemon ./index.js"
+    "start": "nodemon ./index.js",
+    "seed": "node ./backend/scripts/seed.js"
   },
   "repository": {
     "type": "git",

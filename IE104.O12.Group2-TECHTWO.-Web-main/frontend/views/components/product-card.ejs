@@ -1,5 +1,5 @@
 <div class="product-card">
-	<a class="product__card-main" href="/search/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
+	<a class="product__card-main" href="/product/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
 		<div>
 			<% if (product.discount_amount) { %>
 			<div class="badge">-<%= product.discount_amount %>%</div>

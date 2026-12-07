@@ -28,7 +28,7 @@
 		<% purchaseHistory.order_details.forEach(orderDetail => { %>
 		<!-- Mỗi sản phẩm trong đơn hàng -->
 		<div class="purchase-item__element">
-			<a href = '/search/<%=orderDetail.product_variant_id%>'>
+			<a href = '/product/<%=orderDetail.product_variant_id%>'>
 			<div class="purchase-item__element--left">
 				<img src="/imgs/product_image/P<%= orderDetail.product_id %>/<%= orderDetail.product_avt_img %>" alt="product_img" class="purchase-item__product-img">
 				<div class="purchase-item__product-detail">

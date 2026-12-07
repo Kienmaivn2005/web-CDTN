@@ -1,7 +1,7 @@
 .breadcrumbs {
     width: 80%;
     max-width: 1152px;
-    margin-top: 178px;
+    margin: 178px auto 0 auto;
     box-sizing: border-box;
 }
 
