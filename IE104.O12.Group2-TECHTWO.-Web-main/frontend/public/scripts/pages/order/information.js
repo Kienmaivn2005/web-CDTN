@@ -185,10 +185,16 @@ const fetchOrderPost = function () {
         .then(res => res.json())
         .then(back => {
             if (back.status === 'error') {
-                window.alert('Vui lòng thử lại sau')
+                window.alert(back.message || 'Vui lòng thử lại sau')
             } else if (back.status === 'success') {
+                localStorage.removeItem('formDataArray')
                 window.location.href = `/order/payment?paying_method_id=${back.paying_method_id}&order_id=${back.order_id}`
+            } else {
+                window.alert('Vui lòng thử lại sau')
             }
+        })
+        .catch(() => {
+            window.alert('Không thể kết nối máy chủ, vui lòng thử lại sau.')
         })
 }
 

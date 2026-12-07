@@ -170,15 +170,16 @@ order.updateCart = async (customerId, products, previousProducts = []) => {
 order.insertOrder = async (customerId, orderInfo, orderDetails) => {
     customerId = positiveInteger(customerId, 'Tài khoản');
     const name = String(orderInfo && orderInfo.order_name || '').trim();
-    const phone = String(orderInfo && orderInfo.order_phone || '').trim();
-    const address = String(orderInfo && orderInfo.order_delivery_address || '').trim();
+    const phone = String(orderInfo && orderInfo.order_phone || '').replace(/\s+/g, '').trim();
+    const rawAddress = String(orderInfo && orderInfo.order_delivery_address || '').trim();
+    const address = rawAddress.slice(0, 100);
     const note = String(orderInfo && orderInfo.order_note || '').trim();
     const payingMethodId = Number(orderInfo && orderInfo.paying_method_id);
     const details = normalizeCartItems(orderDetails, true);
 
     if (!name || name.length > 100) throw invalidInput('Tên người nhận không hợp lệ');
-    if (!/^0\d{9}$/.test(phone)) throw invalidInput('Số điện thoại không hợp lệ');
-    if (!address || address.length > 100) throw invalidInput('Địa chỉ giao hàng không hợp lệ');
+    if (!/^0\d{9,10}$/.test(phone)) throw invalidInput('Số điện thoại không hợp lệ');
+    if (!rawAddress || rawAddress.length > 250) throw invalidInput('Địa chỉ giao hàng không hợp lệ');
     if (!Number.isInteger(payingMethodId) || ![1, 2, 3].includes(payingMethodId)) {
         throw invalidInput('Phương thức thanh toán không hợp lệ');
     }
@@ -213,15 +214,15 @@ order.insertOrder = async (customerId, orderInfo, orderDetails) => {
         }
 
         const status = payingMethodId === 2 ? 'Chờ thanh toán' : 'Đang giao hàng';
-        const insert = await run(
+        const nextRows = await run('SELECT COALESCE(MAX(order_id), 0) + 1 AS nextOid FROM orders FOR UPDATE');
+        const orderId = Number(nextRows[0] && nextRows[0].nextOid);
+        await run(
             `INSERT INTO orders
-                (customer_id, order_name, order_phone, order_delivery_date, order_delivery_address,
+                (order_id, customer_id, order_name, order_phone, order_delivery_date, order_delivery_address,
                  order_note, paying_method_id, order_paying_date, order_is_paid, order_status)
-             VALUES (?, ?, ?, CURDATE(), ?, ?, ?, CURDATE(), 0, ?)`,
-            [customerId, name, phone, address, note, payingMethodId, status]
+             VALUES (?, ?, ?, ?, CURDATE(), ?, ?, ?, CURDATE(), 0, ?)`,
+            [orderId, customerId, name, phone, address, note, payingMethodId, status]
         );
-        const orderId = Number(insert.insertId);
-        if (!orderId) throw new Error('Database did not return an order id');
 
         for (const item of details) {
             const variant = byId.get(item.product_variant_id);
@@ -233,6 +234,12 @@ order.insertOrder = async (customerId, orderInfo, orderDetails) => {
                     (order_id, product_variant_id, order_detail_quantity, order_detail_price_before, order_detail_price_after)
                  VALUES (?, ?, ?, ?, ?)`,
                 [orderId, item.product_variant_id, item.cart_quantity, Math.round(price), priceAfter]
+            );
+            await run(
+                `UPDATE product_variants
+                 SET product_variant_available = GREATEST(0, product_variant_available - ?)
+                 WHERE product_variant_id = ?`,
+                [item.cart_quantity, item.product_variant_id]
             );
         }
 
