@@ -1,6 +1,6 @@
-@import url("/styles/general.css?v=20261207");
-@import url("/styles/components/slider.css?v=20261207");
-@import url("/styles/components/cate-item.css?v=20261207");
+@import url("/styles/general.css?v=20261207b");
+@import url("/styles/components/slider.css?v=20261207b");
+@import url("/styles/components/cate-item.css?v=20261207b");
 @import url("/styles/components/product-card.css");
 @import url("/styles/components/carousel.css");
 
@@ -212,6 +212,11 @@ section {
         width: 90%;
     }
 
+    .cate__carousel-col {
+        flex: 0 0 108px;
+        width: 108px;
+    }
+
     .cate__button {
         top: 120px;
     }
@@ -252,7 +257,8 @@ section {
     }
 
     .cate__carousel-col {
-        width: 80px;
+        flex: 0 0 96px;
+        width: 96px;
     }
 
     .cate__item {

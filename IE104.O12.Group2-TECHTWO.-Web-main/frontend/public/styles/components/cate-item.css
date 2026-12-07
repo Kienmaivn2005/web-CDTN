@@ -1,11 +1,11 @@
 .cate__item {
     text-decoration: none;
-    padding: 12px;
+    padding: 12px 8px;
     box-sizing: border-box;
-    display: inherit;
+    display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     border-radius: 8px;
     background-color: var(--white);
 }
@@ -16,10 +16,12 @@
 }
 
 .cate__item img {
-    width: 100%;
-    padding: 12px;
-    aspect-ratio: 1/1;
+    width: 68px;
+    height: 68px;
+    padding: 4px;
+    flex-shrink: 0;
     object-fit: contain;
+    display: block;
 }
 
 .cate__item h4 {
@@ -37,39 +39,51 @@
 
 .cate__item p {
     color: var(--del-gray);
+    font-size: 0.85rem;
+    text-align: center;
 }
 
 @media only screen and (max-width: 48rem) {
     .cate__item {
-        gap: 8px;
+        padding: 10px 6px;
+        gap: 6px;
+    }
+
+    .cate__item img {
+        width: 56px;
+        height: 56px;
+        padding: 2px;
     }
 
     .cate__item h4 {
         text-align: center;
-        font-size: 1rem;
+        font-size: 0.9rem;
     }
 
     .cate__item p {
         text-align: center;
-        font-size: 0.8125rem;
+        font-size: 0.78rem;
     }
 }
 
 @media only screen and (max-width: 26rem) {
     .cate__item {
-        padding: 4px;
+        padding: 8px 4px;
         gap: 4px;
     }
 
+    .cate__item img {
+        width: 52px;
+        height: 52px;
+        padding: 2px;
+    }
+
     .cate__item h4 {
-        font-size: 0.875rem;
+        font-size: 0.82rem;
+        min-height: 2.5em;
     }
 
     .cate__item p {
-        display: none;
-    }
-
-    .cate__item img {
-        padding: 4px;
+        font-size: 0.72rem;
     }
 }
