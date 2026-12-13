@@ -1,7 +1,7 @@
-@import url("/styles/general.css?v=20261207b");
-@import url("/styles/components/slider.css?v=20261207b");
-@import url("/styles/components/cate-item.css?v=20261207b");
-@import url("/styles/components/product-card.css");
+@import url("/styles/general.css?v=20261213");
+@import url("/styles/components/slider.css?v=20261213");
+@import url("/styles/components/cate-item.css?v=20261213");
+@import url("/styles/components/product-card.css?v=20261213");
 @import url("/styles/components/carousel.css");
 
 
@@ -25,10 +25,49 @@ section {
     max-width: 1152px;
 }
 
+.trust-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.trust-strip__item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.trust-strip__item span.material-symbols-outlined {
+    font-size: 28px;
+    color: var(--primary-color-1);
+    background: #eff6ff;
+    padding: 10px;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.trust-strip__item strong {
+    display: block;
+    font-size: 0.95rem;
+    color: #0f172a;
+}
+
+.trust-strip__item small {
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
 .cate {
-    padding: 12px;
+    padding: 20px;
     background-color: var(--white);
-    border-radius: 4px;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
 }
 
 .cate {
@@ -122,10 +161,11 @@ section {
 
 .outstanding-products,
 .tip-products-wrapper {
-    padding: 12px;
-    border-radius: 4px;
+    padding: 20px;
+    border-radius: 16px;
     display: inherit;
     flex-direction: column;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
 }
 
 .tip-products-wrapper.new-products {
@@ -179,11 +219,15 @@ section {
 }
 
 .tip-products__content {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.tip-products__content .product-card {
+    width: 100%;
+    margin-bottom: 0;
 }
 
 .tip-products__item {
@@ -210,6 +254,15 @@ section {
 @media only screen and (max-width: 48rem) {
     .content-container {
         width: 90%;
+    }
+
+    .trust-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tip-products__content {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 
     .cate__carousel-col {
