@@ -40,7 +40,7 @@ function toClientRecommendation(recommendation) {
         rating: product.rating,
         stockCount: product.available,
         imageUrl: `/imgs/product_image/P${product.productId}/${product.image}`,
-        productUrl: `/search/${product.variantId}`,
+        productUrl: `/product/${product.variantId}`,
         specs: product.details,
         reason: recommendation.reason,
         pros: recommendation.pros,

@@ -9,8 +9,9 @@ router.post('/auth/register', asyncHandler(apiController.register));
 router.post('/auth/login', asyncHandler(apiController.login));
 router.get('/auth/me', apiController.requireApiAuth, asyncHandler(apiController.me));
 
-// Categories, Products, Search & Reviews
+// Categories, Products, Compare, Search & Reviews
 router.get('/categories', asyncHandler(apiController.getCategories));
+router.get('/products/compare', asyncHandler(apiController.compareProducts));
 router.get('/products', asyncHandler(apiController.getProducts));
 router.get('/products/:id', asyncHandler(apiController.getProductById));
 router.post('/products/:id/reviews', apiController.requireApiAuth, asyncHandler(apiController.createReview));
@@ -34,7 +35,21 @@ router.get('/admin/orders', apiController.requireApiAuth, apiController.requireA
 router.patch('/admin/orders/:id/status', apiController.requireApiAuth, apiController.requireAdminRole, asyncHandler(apiController.adminUpdateOrderStatus));
 router.get('/admin/stats', apiController.requireApiAuth, apiController.requireAdminRole, asyncHandler(apiController.adminStats));
 
-// AI Chat alias
-router.post('/ai-chat', asyncHandler(chatbotController.ask));
+// AI Chat alias (with rate limit)
+const aiChatBuckets = new Map();
+router.post('/ai-chat', (req, res, next) => {
+    const now = Date.now();
+    const ip = req.ip;
+    const bucket = aiChatBuckets.get(ip);
+    if (bucket && now - bucket.start < 60 * 1000) {
+        if (bucket.count >= 10) {
+            return res.status(429).json({ error: 'Bạn gửi tin nhắn quá nhanh. Vui lòng đợi một phút rồi thử lại.' });
+        }
+        bucket.count += 1;
+    } else {
+        aiChatBuckets.set(ip, { start: now, count: 1 });
+    }
+    return next();
+}, asyncHandler(chatbotController.chat));
 
 module.exports = router;

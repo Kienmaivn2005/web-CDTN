@@ -24,7 +24,26 @@ async function requireApiAuth(req, res, next) {
         }
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         if (decoded && decoded.id) {
-            // Check admin/staff or customer
+            // Check admin table when adminSave cookie is present
+            if (req.cookies?.adminSave === token) {
+                const adminTableRows = await query(
+                    `SELECT admin_id, admin_name, admin_full_name, admin_email, admin_phone, admin_role
+                     FROM admin WHERE admin_id = ? AND admin_active = 1 LIMIT 1`,
+                    [decoded.id]
+                );
+                if (adminTableRows.length > 0) {
+                    req.apiUser = {
+                        id: adminTableRows[0].admin_id,
+                        admin_id: adminTableRows[0].admin_id,
+                        full_name: adminTableRows[0].admin_full_name || adminTableRows[0].admin_name,
+                        email: adminTableRows[0].admin_email,
+                        phone: adminTableRows[0].admin_phone,
+                        role: 'admin',
+                    };
+                    return next();
+                }
+            }
+            // Check staffs or users
             const adminRows = await query(
                 `SELECT s.staff_id, s.staff_role, u.user_id, u.user_name, u.user_email, u.user_phone
                  FROM staffs s JOIN users u ON u.user_id = s.user_id
@@ -274,6 +293,66 @@ apiController.getProducts = async (req, res) => {
     } catch (err) {
         console.error('API getProducts error:', err);
         return res.status(500).json({ status: 'error', message: 'Lỗi khi tải danh sách sản phẩm' });
+    }
+};
+
+// GET /api/products/compare?ids=1,2,3
+apiController.compareProducts = async (req, res) => {
+    try {
+        const rawIds = String(req.query.ids || '')
+            .split(',')
+            .map(v => parseInt(v.trim(), 10))
+            .filter(v => Number.isSafeInteger(v) && v > 0)
+            .slice(0, 4);
+        const ids = [...new Set(rawIds)];
+        if (ids.length < 1) {
+            return res.status(400).json({ status: 'error', message: 'Vui lòng chọn ít nhất 1 sản phẩm để so sánh' });
+        }
+
+        const products = await query(
+            `SELECT pv.product_variant_id, p.product_id, p.product_name, pv.product_variant_name,
+                    pv.product_variant_price AS price, pv.product_variant_available AS stock_quantity,
+                    p.product_avt_img, p.product_rate AS rating_avg, p.product_period,
+                    c.category_id, c.category_name, s.supplier_name AS brand, vd.discount_amount
+             FROM product_variants pv
+             JOIN products p ON p.product_id = pv.product_id
+             JOIN categories c ON c.category_id = p.category_id
+             LEFT JOIN suppliers s ON s.supplier_id = p.supplier_id
+             LEFT JOIN view_discounts vd ON vd.discount_id = pv.discount_id
+             WHERE pv.product_variant_id IN (?) OR p.product_id IN (?)`,
+            [ids, ids]
+        );
+
+        const productIds = [...new Set(products.map(p => p.product_id))];
+        let specsByProduct = new Map();
+        if (productIds.length > 0) {
+            const specs = await query(
+                'SELECT product_id, product_detail_name, product_detail_value FROM product_details WHERE product_id IN (?)',
+                [productIds]
+            );
+            for (const row of specs) {
+                if (!specsByProduct.has(row.product_id)) specsByProduct.set(row.product_id, []);
+                specsByProduct.get(row.product_id).push({
+                    name: row.product_detail_name,
+                    value: row.product_detail_value,
+                });
+            }
+        }
+
+        const items = products.slice(0, 4).map(p => {
+            const discountPct = Number(p.discount_amount || 0);
+            const finalPrice = discountPct > 0 ? Math.round(Number(p.price) * (1 - discountPct / 100)) : Number(p.price);
+            return {
+                ...p,
+                final_price: finalPrice,
+                specifications: specsByProduct.get(p.product_id) || [],
+            };
+        });
+
+        return res.status(200).json({ status: 'success', products: items });
+    } catch (err) {
+        console.error('API compareProducts error:', err);
+        return res.status(500).json({ status: 'error', message: 'Không thể tải dữ liệu so sánh' });
     }
 };
 

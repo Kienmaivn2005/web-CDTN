@@ -20,12 +20,21 @@ auth.registerPost = async (req, callback) => {
         if (existing.length) return callback(null, 1, 0)
 
         const hashedPassword = await bcrypt.hash(user_password, 10)
-        await query(
+        const insertRes = await query(
             `INSERT INTO users
                 (user_login_name, user_phone, user_name, user_password, user_register_date, user_active)
              VALUES (?, ?, ?, ?, CURRENT_DATE, 1)`,
             [user_phone, user_phone, user_login_name, hashedPassword]
         )
+        const newUserId = Number(insertRes && insertRes.insertId)
+        if (newUserId) {
+            const existingCust = await query('SELECT customer_id FROM customers WHERE user_id = ? LIMIT 1', [newUserId])
+            if (!existingCust.length) {
+                const nextRows = await query('SELECT COALESCE(MAX(customer_id), 0) + 1 AS nextCid FROM customers')
+                const nextCid = Number(nextRows[0] && nextRows[0].nextCid) || 1
+                await query('INSERT INTO customers (customer_id, user_id) VALUES (?, ?)', [nextCid, newUserId])
+            }
+        }
         return callback(null, 0, 1)
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') return callback(null, 1, 0)

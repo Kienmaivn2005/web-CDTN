@@ -11,6 +11,13 @@ const express = require('express')
 const crypto = require('node:crypto')
 const util = require('util')
 const app = express()
+app.disable('x-powered-by')
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN')
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+    next()
+})
 const dotdenv = require('dotenv').config();
 if (process.env.VERCEL) app.set('trust proxy', 1)
 if (!process.env.JWT_SECRET) {
@@ -67,9 +74,13 @@ route(app)
 app.use((err, req, res, next) => {
     console.error('Unhandled Express error:', err)
     if (res.headersSent) return next(err)
+    const isApi = req.originalUrl.startsWith('/api') || req.originalUrl.startsWith('/chatbot')
     if (Number(err.status) >= 400 && Number(err.status) < 500) {
         const message = Number(err.status) === 413 ? 'Request body is too large' : 'Invalid request'
         return res.status(Number(err.status)).json({ status: 'error', message })
+    }
+    if (!isApi && req.accepts('html')) {
+        return res.status(500).render('./pages/site/404-error')
     }
     return res.status(500).json({ status: 'error', message: 'Internal server error' })
 })

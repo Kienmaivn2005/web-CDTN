@@ -22,6 +22,7 @@ test('all updated EJS templates compile without syntax errors', () => {
         'frontend/views/components/chatbot-widget.ejs',
         'frontend/views/components/comment.ejs',
         'frontend/views/pages/site/policies.ejs',
+        'frontend/views/pages/site/compare.ejs',
     ];
 
     for (const rel of viewsToCheck) {
@@ -69,6 +70,7 @@ test('apiRouter registers all required REST and Admin endpoints', () => {
         { path: '/auth/login', method: 'post' },
         { path: '/auth/me', method: 'get' },
         { path: '/categories', method: 'get' },
+        { path: '/products/compare', method: 'get' },
         { path: '/products', method: 'get' },
         { path: '/products/:id', method: 'get' },
         { path: '/products/:id/reviews', method: 'post' },
@@ -131,4 +133,9 @@ test('seed dataset provides >= 30 products across 7 categories plus admin and cu
     const customer = SEED_USERS.find(u => u.role === 'customer');
     assert.ok(admin && admin.role === 'admin');
     assert.ok(customer);
+});
+
+test('auth.model registerPost ensures customer record creation without relying on DB triggers', () => {
+    const authModelSrc = fs.readFileSync(path.join(rootDir, 'backend/models/customer/auth.model.js'), 'utf8');
+    assert.equal(authModelSrc.includes('INSERT INTO customers'), true);
 });

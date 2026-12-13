@@ -8,6 +8,7 @@ const siteController = require('../controllers/customer/siteController.js')
 const authMiddleware = require('../middleware/authMiddleware.js')
 const asyncHandler = require('../middleware/asyncHandler')
 
+router.get('/compare', authMiddleware.getLoggedIn, asyncHandler(siteController.compare))
 router.get('/category', authMiddleware.getLoggedIn, asyncHandler(siteController.category))
 router.get('/about-us', authMiddleware.getLoggedIn, asyncHandler(siteController.aboutUs))
 router.get('/policies', authMiddleware.getLoggedIn, asyncHandler(siteController.policies))

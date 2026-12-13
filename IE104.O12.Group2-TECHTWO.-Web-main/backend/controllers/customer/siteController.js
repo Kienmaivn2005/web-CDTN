@@ -88,6 +88,21 @@ siteController.error = async (req, res) => {
     res.status(200).render('./pages/site/404-error')
 }
 
+// [GET] /compare
+siteController.compare = async (req, res) => {
+    const [header_user, header, formatFunction] = await Promise.all([
+        index.header_user(req),
+        index.header(req),
+        general.formatFunction(),
+    ])
+
+    res.status(200).render('./pages/site/compare', {
+        header: header,
+        user: header_user,
+        formatFunction: formatFunction,
+    })
+}
+
 // [GET] /category
 siteController.category = async (req, res) => {
     let header_user = await index.header_user(req)

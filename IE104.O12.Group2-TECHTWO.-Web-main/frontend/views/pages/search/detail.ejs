@@ -145,6 +145,11 @@
 								<button type="button" class="detail__add-btn">Thêm giỏ hàng</button>
 								<button type="button" class="detail__buy-btn">MUA NGAY</button>
 							</div>
+							<div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;">
+								<button type="button" id="btn-wishlist-toggle" class="btn btn--outlined pri" style="flex:1;min-width:130px;">♡ Yêu thích</button>
+								<button type="button" id="btn-compare-toggle" class="btn btn--outlined pri" style="flex:1;min-width:130px;">⇄ So sánh</button>
+								<a href="/compare" class="btn btn--outlined pri" style="flex:1;min-width:130px;text-align:center;">Xem so sánh</a>
+							</div>
 							<p class="promo__contact">Hoặc gọi đặt mua ngay: <span>1900 123 789</span> (7:30 - 22:00)</p>
 						</div>
 					</div>
@@ -170,6 +175,11 @@
 							<div>
 								<button type="button" class="detail__add-btn">Thêm giỏ hàng</button>
 								<button type="button" class="detail__buy-btn">MUA NGAY</button>
+							</div>
+							<div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;">
+								<button type="button" id="btn-wishlist-toggle" class="btn btn--outlined pri" style="flex:1;min-width:130px;">♡ Yêu thích</button>
+								<button type="button" id="btn-compare-toggle" class="btn btn--outlined pri" style="flex:1;min-width:130px;">⇄ So sánh</button>
+								<a href="/compare" class="btn btn--outlined pri" style="flex:1;min-width:130px;text-align:center;">Xem so sánh</a>
 							</div>
 							<p class="promo__contact">Hoặc gọi đặt mua ngay: <span>1900 123 789</span> (7:30 - 22:00)</p>
 						</div>
@@ -376,6 +386,39 @@
 	<%- include('../../partials/app-bar') %>
 
 	<script src="/scripts/pages/search/detail.js?v=20261207"></script>
+	<script>
+		(function () {
+			var vid = Number(document.getElementById('product_variant_id')?.value);
+			if (!vid) return;
+			function getArr(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } }
+			function syncBtn(btn, key, activeText, idleText) {
+				if (!btn) return;
+				var list = getArr(key);
+				btn.textContent = list.includes(vid) ? activeText : idleText;
+			}
+			var wishBtn = document.getElementById('btn-wishlist-toggle');
+			var cmpBtn = document.getElementById('btn-compare-toggle');
+			syncBtn(wishBtn, 'techtwo_wishlist', '♥ Đã yêu thích', '♡ Yêu thích');
+			syncBtn(cmpBtn, 'techtwo_compare', '✓ Đã thêm so sánh', '⇄ So sánh');
+			if (wishBtn) wishBtn.addEventListener('click', function () {
+				var list = getArr('techtwo_wishlist');
+				list = list.includes(vid) ? list.filter(x => x !== vid) : [...list, vid];
+				localStorage.setItem('techtwo_wishlist', JSON.stringify(list));
+				syncBtn(wishBtn, 'techtwo_wishlist', '♥ Đã yêu thích', '♡ Yêu thích');
+			});
+			if (cmpBtn) cmpBtn.addEventListener('click', function () {
+				var list = getArr('techtwo_compare');
+				if (list.includes(vid)) {
+					list = list.filter(x => x !== vid);
+				} else {
+					if (list.length >= 4) list.shift();
+					list.push(vid);
+				}
+				localStorage.setItem('techtwo_compare', JSON.stringify(list));
+				syncBtn(cmpBtn, 'techtwo_compare', '✓ Đã thêm so sánh', '⇄ So sánh');
+			});
+		})();
+	</script>
 	<script src="/scripts/components/scrollup.js"></script>
 	<script src="/scripts/components/small-slider.js"></script>
 	<script src="/scripts/components/image-modal.js"></script>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="theme-color" content="#2a7ee4">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="author" content="IE104.O12_Nhom2">
+	<meta name="description" content="So sánh thông số kỹ thuật và danh sách sản phẩm yêu thích tại TECHTWO.">
+	<link rel="shortcut icon" type="image/x-icon" href="/imgs/ico-logo-blue.png">
+	<link rel="stylesheet" href="/styles/general.css?v=20261207">
+	<title>So sánh &amp; Yêu thích | TECHTWO - Hệ thống Siêu thị Điện máy &amp; Gia dụng</title>
+	<style>
+		.compare-page {
+			width: 80%;
+			max-width: 1152px;
+			margin: 24px auto 48px;
+			display: flex;
+			flex-direction: column;
+			gap: 24px;
+		}
+		.compare-card {
+			background: #fff;
+			border-radius: 12px;
+			padding: 20px;
+			box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+		}
+		.compare-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 12px;
+			margin-bottom: 16px;
+		}
+		.compare-table-wrap {
+			overflow-x: auto;
+		}
+		.compare-table {
+			width: 100%;
+			border-collapse: collapse;
+			min-width: 600px;
+		}
+		.compare-table th, .compare-table td {
+			border: 1px solid #eaeaea;
+			padding: 12px;
+			text-align: left;
+			vertical-align: top;
+		}
+		.compare-table th {
+			width: 180px;
+			background: #f8fafc;
+			color: #1e293b;
+		}
+		.compare-table tr.diff-row {
+			background: #f0f7ff;
+		}
+		.compare-prod-head {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			align-items: center;
+			text-align: center;
+		}
+		.compare-prod-head img {
+			width: 110px;
+			height: 110px;
+			object-fit: contain;
+		}
+		.wishlist-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+			gap: 16px;
+		}
+		.wishlist-item {
+			border: 1px solid #eaeaea;
+			border-radius: 10px;
+			padding: 12px;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+		.wishlist-item img {
+			width: 100%;
+			height: 140px;
+			object-fit: contain;
+		}
+		@media (max-width: 48rem) {
+			.compare-page { width: 92%; }
+		}
+	</style>
+</head>
+
+<body>
+	<%- include('../../partials/header', { header: header, user: user }) %>
+	<%- include('../../partials/breadcrumb', { breadcrumbs : [{ text : 'So sánh & Yêu thích', link : '/compare' }] }) %>
+
+	<main class="compare-page">
+		<section class="compare-card">
+			<div class="compare-header">
+				<h2>So sánh sản phẩm (2 - 4 sản phẩm)</h2>
+				<button type="button" id="clear-compare-btn" class="btn btn--outlined pri">Xóa danh sách so sánh</button>
+			</div>
+			<div id="compare-container" class="compare-table-wrap">
+				<p>Đang tải dữ liệu so sánh...</p>
+			</div>
+		</section>
+
+		<section class="compare-card">
+			<div class="compare-header">
+				<h2>Sản phẩm yêu thích</h2>
+				<button type="button" id="clear-wishlist-btn" class="btn btn--outlined pri">Xóa danh sách yêu thích</button>
+			</div>
+			<div id="wishlist-container" class="wishlist-grid">
+				<p>Đang tải danh sách yêu thích...</p>
+			</div>
+		</section>
+	</main>
+
+	<%- include('../../components/scrollup') %>
+	<%- include('../../partials/footer') %>
+	<%- include('../../partials/app-bar') %>
+
+	<script src="/scripts/components/scrollup.js"></script>
+	<script src="/scripts/partials/header.js?v=20261207"></script>
+	<script>
+		(function () {
+			function formatVnd(n) {
+				return new Intl.NumberFormat('vi-VN').format(Number(n || 0)) + 'đ';
+			}
+
+			function getList(key) {
+				try {
+					const arr = JSON.parse(localStorage.getItem(key) || '[]');
+					return Array.isArray(arr) ? arr : [];
+				} catch {
+					return [];
+				}
+			}
+
+			function setList(key, arr) {
+				localStorage.setItem(key, JSON.stringify(arr));
+			}
+
+			async function renderCompare() {
+				const container = document.getElementById('compare-container');
+				const urlIds = new URLSearchParams(window.location.search).get('ids');
+				const ids = urlIds ? urlIds.split(',').map(Number).filter(Boolean) : getList('techtwo_compare');
+				if (!ids.length) {
+					container.innerHTML = '<p>Chưa có sản phẩm nào trong danh sách so sánh. Hãy nhấn nút <strong>So sánh</strong> ở trang chi tiết sản phẩm.</p>';
+					return;
+				}
+				try {
+					const res = await fetch('/api/products/compare?ids=' + encodeURIComponent(ids.join(',')));
+					const data = await res.json();
+					const products = data.products || [];
+					if (!products.length) {
+						container.innerHTML = '<p>Không tìm thấy dữ liệu sản phẩm để so sánh.</p>';
+						return;
+					}
+
+					const allSpecNames = [];
+					products.forEach(p => {
+						(p.specifications || []).forEach(s => {
+							if (!allSpecNames.includes(s.name)) allSpecNames.push(s.name);
+						});
+					});
+
+					let html = '<table class="compare-table"><thead><tr><th>Tiêu chí</th>';
+					products.forEach(p => {
+						html += '<td><div class="compare-prod-head">' +
+							'<img src="/imgs/product_image/P' + p.product_id + '/' + (p.product_avt_img || 'default.png') + '" alt="">' +
+							'<a href="/product/' + p.product_variant_id + '"><strong>' + p.product_name + '</strong></a>' +
+							'<small>' + (p.product_variant_name || '') + '</small>' +
+							'<button type="button" class="btn btn--outlined pri" data-remove-compare="' + p.product_variant_id + '">Bỏ</button>' +
+							'</div></td>';
+					});
+					html += '</tr></thead><tbody>';
+
+					const rows = [
+						{ label: 'Giá bán', fn: p => '<strong>' + formatVnd(p.final_price) + '</strong>' + (p.discount_amount ? ' <small><del>' + formatVnd(p.price) + '</del></small>' : '') },
+						{ label: 'Thương hiệu', fn: p => p.brand || 'Chính hãng' },
+						{ label: 'Danh mục', fn: p => p.category_name || '-' },
+						{ label: 'Bảo hành', fn: p => (p.product_period || 24) + ' tháng' },
+						{ label: 'Tồn kho', fn: p => Number(p.stock_quantity) > 0 ? ('Còn ' + p.stock_quantity + ' sản phẩm') : 'Hết hàng' },
+						{ label: 'Đánh giá', fn: p => (p.rating_avg || 5) + ' / 5 sao' },
+					];
+
+					rows.forEach(r => {
+						const vals = products.map(r.fn);
+						const isDiff = new Set(vals).size > 1;
+						html += '<tr class="' + (isDiff ? 'diff-row' : '') + '"><th>' + r.label + '</th>' + vals.map(v => '<td>' + v + '</td>').join('') + '</tr>';
+					});
+
+					allSpecNames.forEach(specName => {
+						const vals = products.map(p => {
+							const found = (p.specifications || []).find(s => s.name === specName);
+							return found ? found.value : 'Chưa cập nhật';
+						});
+						const isDiff = new Set(vals).size > 1;
+						html += '<tr class="' + (isDiff ? 'diff-row' : '') + '"><th>' + specName + '</th>' + vals.map(v => '<td>' + v + '</td>').join('') + '</tr>';
+					});
+
+					html += '</tbody></table>';
+					container.innerHTML = html;
+
+					container.querySelectorAll('[data-remove-compare]').forEach(btn => {
+						btn.addEventListener('click', () => {
+							const id = Number(btn.getAttribute('data-remove-compare'));
+							setList('techtwo_compare', getList('techtwo_compare').filter(x => x !== id));
+							renderCompare();
+						});
+					});
+				} catch {
+					container.innerHTML = '<p>Lỗi tải dữ liệu so sánh.</p>';
+				}
+			}
+
+			async function renderWishlist() {
+				const container = document.getElementById('wishlist-container');
+				const ids = getList('techtwo_wishlist');
+				if (!ids.length) {
+					container.innerHTML = '<p>Chưa có sản phẩm yêu thích nào.</p>';
+					return;
+				}
+				try {
+					const res = await fetch('/api/products/compare?ids=' + encodeURIComponent(ids.join(',')));
+					const data = await res.json();
+					const products = data.products || [];
+					if (!products.length) {
+						container.innerHTML = '<p>Chưa có sản phẩm yêu thích nào.</p>';
+						return;
+					}
+					container.innerHTML = products.map(p =>
+						'<div class="wishlist-item">' +
+						'<img src="/imgs/product_image/P' + p.product_id + '/' + (p.product_avt_img || 'default.png') + '" alt="">' +
+						'<a href="/product/' + p.product_variant_id + '"><strong>' + p.product_name + '</strong></a>' +
+						'<p style="color:#d0021c;font-weight:700;">' + formatVnd(p.final_price) + '</p>' +
+						'<div style="display:flex;gap:8px;">' +
+						'<a href="/product/' + p.product_variant_id + '" class="btn btn--filled pri" style="flex:1;text-align:center;">Xem</a>' +
+						'<button type="button" class="btn btn--outlined pri" data-remove-wish="' + p.product_variant_id + '">Xóa</button>' +
+						'</div></div>'
+					).join('');
+
+					container.querySelectorAll('[data-remove-wish]').forEach(btn => {
+						btn.addEventListener('click', () => {
+							const id = Number(btn.getAttribute('data-remove-wish'));
+							setList('techtwo_wishlist', getList('techtwo_wishlist').filter(x => x !== id));
+							renderWishlist();
+						});
+					});
+				} catch {
+					container.innerHTML = '<p>Lỗi tải danh sách yêu thích.</p>';
+				}
+			}
+
+			document.getElementById('clear-compare-btn').addEventListener('click', () => {
+				setList('techtwo_compare', []);
+				renderCompare();
+			});
+			document.getElementById('clear-wishlist-btn').addEventListener('click', () => {
+				setList('techtwo_wishlist', []);
+				renderWishlist();
+			});
+
+			renderCompare();
+			renderWishlist();
+		})();
+	</script>
+</body>
+
+</html>
