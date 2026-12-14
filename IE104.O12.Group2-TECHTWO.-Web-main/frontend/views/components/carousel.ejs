@@ -18,7 +18,7 @@
 					<% } %>
 					<div class="carousel__card--top">
 						<div class="carousel__card--img">
-							<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>" draggable="false">
+							<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>" draggable="false" loading="lazy" decoding="async">
 						</div>
 						<div class="carousel__card-details">
 							<span class="carousel__card-catagory"><%= product.category_name ?? 'null' %></span>

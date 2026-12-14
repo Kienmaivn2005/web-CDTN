@@ -4,21 +4,31 @@ const query = util.promisify(db.query).bind(db)
 
 const general = function () { }
 
-// Simple in-memory TTL cache for public catalog queries (reduces repeated DB roundtrips)
-const CACHE_TTL_MS = 60 * 1000;
+// Simple in-memory TTL cache + in-flight deduplication for public catalog queries
+const CACHE_TTL_MS = 5 * 60 * 1000;
 const memoryCache = new Map();
+const inFlight = new Map();
 
 function getCached(key, fetcher) {
     const entry = memoryCache.get(key);
     if (entry && entry.expiresAt > Date.now()) {
         return Promise.resolve(entry.data);
     }
-    return fetcher().then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-            memoryCache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
-        }
-        return data;
-    });
+    if (inFlight.has(key)) {
+        return inFlight.get(key);
+    }
+    const promise = fetcher()
+        .then((data) => {
+            if (Array.isArray(data) && data.length > 0) {
+                memoryCache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
+            }
+            return data;
+        })
+        .finally(() => {
+            inFlight.delete(key);
+        });
+    inFlight.set(key, promise);
+    return promise;
 }
 
 general.clearCache = function () {

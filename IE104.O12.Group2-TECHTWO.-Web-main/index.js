@@ -16,6 +16,13 @@ app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('X-Frame-Options', 'SAMEORIGIN')
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+    if (req.method === 'GET' && !req.cookies?.userSave && !req.cookies?.adminSave) {
+        const publicPaths = ['/', '/policies', '/about-us', '/privacy-policy', '/compare']
+        if (publicPaths.includes(req.path) || req.path.startsWith('/product/') || req.path.startsWith('/san-pham/') || req.path.startsWith('/search/')) {
+            res.setHeader('Vary', 'Cookie')
+            res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300')
+        }
+    }
     next()
 })
 const dotdenv = require('dotenv').config();

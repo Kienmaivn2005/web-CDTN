@@ -201,7 +201,7 @@
 				<% if (cate.categorry_type == 'Điện máy') { %>
 				<li class="header__cate-dropdown-wrapper">
 					<a href="/search/results?category_id=<%= cate.category_id %>" class="cate-dropdown__item">
-						<img src="/imgs/categories/<%= cate.category_img %>" alt="<%= cate.category_name %>">
+						<img src="/imgs/categories/<%= cate.category_img %>" alt="<%= cate.category_name %>" loading="lazy" decoding="async">
 						<p><%= cate.category_name %> (<%= cate.category_count %>)</p>
 					</a>
 
@@ -218,7 +218,7 @@
 						<div class="cate-dropdown__product">
 							<% cate.bestSellerProductsOfCates.forEach(product => { %>
 							<a href="/product/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
-								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>">
+								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>" loading="lazy" decoding="async">
 								<div class="cate-dropdown__product-rating">
 									<% if (product.product_rate) { %>
 									<!-- In ra số sao hiện có -->
@@ -250,7 +250,7 @@
 						</div>
 						<% } else { %>
 						<div class="product__not-found">
-							<img src="/imgs/nothing-result.png" alt="Not found">
+							<img src="/imgs/nothing-result.png" alt="Not found" loading="lazy" decoding="async">
 							<p>Không tìm thấy sản phẩm! </p>
 						</div>
 						<% } %>
@@ -271,7 +271,7 @@
 				<% if (cate.categorry_type == 'Điện tử') { %>
 				<li class="header__cate-dropdown-wrapper">
 					<a href="/search/results?category_id=<%= cate.category_id %>" class="cate-dropdown__item">
-						<img src="/imgs/categories/<%= cate.category_img %>" alt="<%= cate.category_name %>">
+						<img src="/imgs/categories/<%= cate.category_img %>" alt="<%= cate.category_name %>" loading="lazy" decoding="async">
 						<p><%= cate.category_name %> (<%= cate.category_count %>)</p>
 					</a>
 
@@ -287,7 +287,7 @@
 						<div class="cate-dropdown__product">
 							<% cate.bestSellerProductsOfCates.forEach(product => { %>
 							<a href="/product/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
-								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>">
+								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>" loading="lazy" decoding="async">
 								<div class="cate-dropdown__product-rating">
 									<% if (product.product_rate) { %>
 									<!-- In ra số sao hiện có -->
@@ -319,7 +319,7 @@
 						</div>
 						<% } else { %>
 						<div class="product__not-found">
-							<img src="/imgs/nothing-result.png" alt="Not found">
+							<img src="/imgs/nothing-result.png" alt="Not found" loading="lazy" decoding="async">
 							<p>Không tìm thấy sản phẩm! </p>
 						</div>
 						<% } %>
@@ -340,7 +340,7 @@
 				<% if (cate.categorry_type == 'Đồ dùng nhà bếp') { %>
 				<li class="header__cate-dropdown-wrapper">
 					<a href="/search/results?category_id=<%= cate.category_id %>" class="cate-dropdown__item">
-						<img src="/imgs/categories/<%= cate.category_img %>" alt="<%= cate.category_name %>">
+						<img src="/imgs/categories/<%= cate.category_img %>" alt="<%= cate.category_name %>" loading="lazy" decoding="async">
 						<p><%= cate.category_name %> (<%= cate.category_count %>)</p>
 					</a>
 
@@ -357,7 +357,7 @@
 						<div class="cate-dropdown__product">
 							<% cate.bestSellerProductsOfCates.forEach(product => { %>
 							<a href="/product/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
-								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>">
+								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>" loading="lazy" decoding="async">
 								<div class="cate-dropdown__product-rating">
 									<% if (product.product_rate) { %>
 									<!-- In ra số sao hiện có -->
@@ -389,7 +389,7 @@
 						</div>
 						<% } else { %>
 						<div class="product__not-found">
-							<img src="/imgs/nothing-result.png" alt="Not found">
+							<img src="/imgs/nothing-result.png" alt="Not found" loading="lazy" decoding="async">
 							<p>Không tìm thấy sản phẩm! </p>
 						</div>
 						<% } %>
@@ -410,7 +410,7 @@
 				<% if (cate.categorry_type == 'Gia dụng') { %>
 				<li class="header__cate-dropdown-wrapper">
 					<a href="/search/results?category_id=<%= cate.category_id %>" class="cate-dropdown__item">
-						<img src="/imgs/categories/<%= cate.category_img %>" alt="<%= cate.category_name %>">
+						<img src="/imgs/categories/<%= cate.category_img %>" alt="<%= cate.category_name %>" loading="lazy" decoding="async">
 						<p><%= cate.category_name %> (<%= cate.category_count %>)</p>
 					</a>
 
@@ -427,7 +427,7 @@
 						<div class="cate-dropdown__product">
 							<% cate.bestSellerProductsOfCates.forEach(product => { %>
 							<a href="/product/<%= product.product_variant_id %>?category_id=<%= product.category_id %>">
-								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>">
+								<img src="/imgs/product_image/P<%= product.product_id %>/<%= product.product_avt_img %>" alt="<%= product.product_name %>" loading="lazy" decoding="async">
 								<div class="cate-dropdown__product-rating">
 									<% if (product.product_rate) { %>
 									<!-- In ra số sao hiện có -->
@@ -459,7 +459,7 @@
 						</div>
 						<% } else { %>
 						<div class="product__not-found">
-							<img src="/imgs/nothing-result.png" alt="Not found">
+							<img src="/imgs/nothing-result.png" alt="Not found" loading="lazy" decoding="async">
 							<p>Không tìm thấy sản phẩm! </p>
 						</div>
 						<% } %>
