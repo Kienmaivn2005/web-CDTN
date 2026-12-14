@@ -6,68 +6,214 @@
 	<meta name="theme-color" content="#2a7ee4">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="author" content="IE104.O12_Nhom2">
-	<meta name="description" content="Các quy định và chính sách mua sắm tại TECHTWO.">
+	<meta name="description" content="Chi tiết các chính sách bán hàng, giao hàng lắp đặt, đổi trả 1-đổi-1, bảo hành chính hãng và thanh toán tại TECHTWO.">
 	<link rel="shortcut icon" type="image/x-icon" href="/imgs/ico-logo-blue.png">
-	<link rel="stylesheet" href="/styles/pages/site/policies.css">
+	<link rel="stylesheet" href="/styles/pages/site/policies.css?v=20261214">
 
-	<title>TECHTWO. Chính sách mua sắm</title>
+	<title>Chính sách bán hàng | TECHTWO - Hệ thống Siêu thị Điện máy &amp; Gia dụng</title>
 </head>
 
 <body>
 	<%- include('../../partials/header', { header: header, user: user }) %>
-	<%- include('../../partials/breadcrumb', { breadcrumbs: [{ text: 'Chính sách mua sắm', link: '/policies' }] }) %>
+	<%- include('../../partials/breadcrumb', { breadcrumbs: [{ text: 'Chính sách bán hàng', link: '/policies' }] }) %>
 
 	<main class="policies-container">
-		<div class="policies__content">
-			<header class="policies__title">
-				<h1>CHÍNH SÁCH MUA SẮM</h1>
-				<p>Vui lòng tham khảo các quy định dưới đây trước khi đặt mua sản phẩm tại TECHTWO.</p>
-			</header>
+		<header class="policies__hero">
+			<span class="policies__badge">TRUNG TÂM CHÍNH SÁCH &amp; HỖ TRỢ KHÁCH HÀNG</span>
+			<h1>CHÍNH SÁCH BÁN HÀNG TECHTWO</h1>
+			<p>Minh bạch quyền lợi mua sắm, giao hàng – lắp đặt, đổi trả 1-đổi-1 và bảo hành chính hãng cho mọi đơn hàng điện máy &amp; gia dụng.</p>
+			<div class="policies__highlights">
+				<div class="policies__highlight-card">
+					<span class="material-symbols-outlined">local_shipping</span>
+					<strong>Giao lắp tận nhà</strong>
+					<small>Miễn phí công lắp tiêu chuẩn</small>
+				</div>
+				<div class="policies__highlight-card">
+					<span class="material-symbols-outlined">autorenew</span>
+					<strong>Đổi trả 1-đổi-1</strong>
+					<small>Miễn phí 30 ngày đầu nếu lỗi NSX</small>
+				</div>
+				<div class="policies__highlight-card">
+					<span class="material-symbols-outlined">verified_user</span>
+					<strong>Bảo hành 12–36 tháng</strong>
+					<small>100% chính hãng, hỗ trợ tận nhà</small>
+				</div>
+				<div class="policies__highlight-card">
+					<span class="material-symbols-outlined">qr_code_2</span>
+					<strong>Thanh toán linh hoạt</strong>
+					<small>COD, VietQR SePay, tại cửa hàng</small>
+				</div>
+			</div>
+		</header>
 
-			<section class="policies__section" id="general">
-				<h2>Quy định chung và thông tin sản phẩm</h2>
-				<p>Thông tin, hình ảnh, thông số kỹ thuật và giá bán được đăng trên website nhằm giúp khách hàng tham khảo. Màu sắc thực tế có thể khác đôi chút do thiết bị hiển thị; thông số và điều kiện áp dụng theo thông tin của nhà sản xuất và nội dung được xác nhận khi đặt hàng.</p>
-				<p>Khách hàng vui lòng kiểm tra thông tin sản phẩm, giá và tình trạng đơn hàng trước khi xác nhận. TECHTWO sẽ trao đổi với khách hàng nếu cần làm rõ thông tin hoặc có thay đổi về khả năng cung cấp sản phẩm.</p>
-			</section>
+		<div class="policies__layout">
+			<aside class="policies__toc" aria-label="Mục lục chính sách">
+				<h3>Danh mục chính sách</h3>
+				<nav>
+					<a href="#general">1. Quy định chung &amp; Sản phẩm</a>
+					<a href="#orders">2. Đặt hàng &amp; Hủy đơn hàng</a>
+					<a href="#payment">3. Chính sách thanh toán</a>
+					<a href="#delivery">4. Vận chuyển &amp; Lắp đặt</a>
+					<a href="#returns">5. Đổi trả 1-đổi-1 &amp; Hoàn tiền</a>
+					<a href="#warranty">6. Chính sách bảo hành</a>
+					<a href="#privacy-support">7. Bảo mật &amp; Hỗ trợ 24/7</a>
+				</nav>
+			</aside>
 
-			<section class="policies__section" id="orders">
-				<h2>Quy trình đặt hàng và hủy đơn hàng</h2>
-				<p>Khách hàng chọn sản phẩm, cung cấp thông tin người nhận và địa chỉ giao hàng, chọn phương thức thanh toán rồi xác nhận đơn hàng. Vui lòng kiểm tra kỹ thông tin trước khi hoàn tất.</p>
-				<p>Đơn hàng có thể được hủy khi đang ở trạng thái “Chờ thanh toán” bằng chức năng hủy trong chi tiết đơn hàng. Nếu đơn đã được tiếp nhận hoặc chuyển sang trạng thái khác, vui lòng liên hệ TECHTWO để được kiểm tra và hướng dẫn theo tình trạng xử lý thực tế.</p>
-			</section>
+			<div class="policies__content">
+				<section class="policies__section" id="general">
+					<h2><span class="material-symbols-outlined">gavel</span> 1. Quy định chung và thông tin sản phẩm</h2>
+					<p>Website TECHTWO cung cấp thông tin chi tiết về hình ảnh, giá niêm yết, giá ưu đãi online, tồn kho thực tế và thông số kỹ thuật của các sản phẩm điện máy – gia dụng chính hãng.</p>
+					<ul class="policies__list">
+						<li><strong>Cam kết chính hãng 100%:</strong> Tất cả sản phẩm đều có nguồn gốc rõ ràng từ các thương hiệu lớn (LG, Sony, Panasonic, Samsung, Electrolux, Toshiba, Dell, Asus...), nguyên đai nguyên kiện khi bàn giao.</li>
+						<li><strong>Minh bạch giá &amp; khuyến mãi:</strong> Giá bán hiển thị đã bao gồm thông tin ưu đãi theo thời điểm. Các chương trình tặng phiếu mua hàng trị giá 500.000đ hoặc giảm giá trực tiếp được áp dụng đúng theo thời hạn công bố (đến hết ngày 31/12/2026 hoặc đến khi hết suất).</li>
+						<li><strong>Tính chính xác dữ liệu:</strong> Màu sắc sản phẩm trên màn hình có thể chênh lệch nhẹ do thiết bị hiển thị. Trong trường hợp phát sinh biến động tồn kho ngoài ý muốn, TECHTWO sẽ chủ động thông báo để khách hàng xác nhận phương án thay thế hoặc hủy đơn.</li>
+					</ul>
+				</section>
 
-			<section class="policies__section" id="payment">
-				<h2>Chính sách thanh toán</h2>
-				<p>Website hiện hỗ trợ các phương thức được hiển thị khi đặt hàng: chuyển khoản ngân hàng hoặc quét mã QR qua SePay, thanh toán trực tiếp tại cửa hàng và thanh toán khi nhận hàng. Phương thức khả dụng có thể tùy thuộc vào đơn hàng.</p>
-				<p>Với giao dịch chuyển khoản, đơn hàng được cập nhật thanh toán sau khi hệ thống ghi nhận giao dịch. Khách hàng vui lòng dùng đúng thông tin thanh toán hiển thị cho đơn hàng và lưu lại xác nhận giao dịch để đối chiếu khi cần.</p>
-			</section>
+				<section class="policies__section" id="orders">
+					<h2><span class="material-symbols-outlined">shopping_bag</span> 2. Quy trình đặt hàng và hủy đơn hàng</h2>
+					<div class="policies__steps">
+						<div class="policies__step">
+							<span>Bước 1</span>
+							<p>Chọn sản phẩm, phiên bản (công suất/dung tích) và số lượng phù hợp; hệ thống tự động kiểm tra tồn kho thực tế.</p>
+						</div>
+						<div class="policies__step">
+							<span>Bước 2</span>
+							<p>Điền đầy đủ họ tên, số điện thoại liên hệ, địa chỉ giao nhận (Tỉnh/Thành, Phường/Xã, số nhà) và ghi chú lắp đặt nếu có.</p>
+						</div>
+						<div class="policies__step">
+							<span>Bước 3</span>
+							<p>Chọn phương thức thanh toán (COD, Chuyển khoản VietQR hoặc Tại cửa hàng) và xác nhận đặt hàng.</p>
+						</div>
+						<div class="policies__step">
+							<span>Bước 4</span>
+							<p>Theo dõi tiến trình đơn hàng tại mục <a href="/account/purchase">Lịch sử đơn mua</a> qua các trạng thái: <em>Chờ thanh toán → Đang giao hàng → Hoàn thành</em>.</p>
+						</div>
+					</div>
+					<div class="policies__callout">
+						<strong>Quy định hủy đơn hàng:</strong>
+						<ul>
+							<li>Khách hàng có thể tự bấm <strong>Hủy đơn</strong> ngay trong chi tiết đơn hàng khi đơn đang ở trạng thái <strong>Chờ thanh toán</strong> (hệ thống tự động hoàn lại tồn kho).</li>
+							<li>Với đơn ở trạng thái <strong>Đang giao hàng</strong>, vui lòng gọi ngay Hotline <strong>1900 123 789</strong> trước khi đơn vị vận chuyển xuất kho để được hỗ trợ kịp thời.</li>
+						</ul>
+					</div>
+				</section>
 
-			<section class="policies__section" id="delivery">
-				<h2>Chính sách vận chuyển và giao nhận</h2>
-				<p>Sản phẩm được giao theo thông tin nhận hàng khách cung cấp và xác nhận trong đơn hàng. Thời gian, phạm vi giao hàng và chi phí (nếu có) phụ thuộc vào địa chỉ, sản phẩm và phương án giao nhận được xác nhận cho từng đơn.</p>
-				<p>Khi nhận hàng, khách hàng nên kiểm tra sản phẩm, phụ kiện và tình trạng bên ngoài. Nếu phát hiện nhầm sản phẩm, thiếu phụ kiện hoặc hư hỏng, vui lòng ghi nhận tình trạng và liên hệ TECHTWO để được hỗ trợ.</p>
-			</section>
+				<section class="policies__section" id="payment">
+					<h2><span class="material-symbols-outlined">payments</span> 3. Chính sách thanh toán</h2>
+					<p>TECHTWO hỗ trợ 3 phương thức thanh toán an toàn, minh bạch để khách hàng linh hoạt lựa chọn khi đặt hàng:</p>
+					<div class="policies__table-wrap">
+						<table class="policies__table">
+							<thead>
+								<tr>
+									<th>Phương thức</th>
+									<th>Cách thức thực hiện</th>
+									<th>Xác nhận &amp; Lưu ý</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td><strong>Chuyển khoản / VietQR (SePay)</strong></td>
+									<td>Hệ thống tự động tạo mã QR chuẩn VietQR theo đúng số tiền và mã đơn hàng (ví dụ: <code>DH00...</code>).</td>
+									<td>Trạng thái thanh toán được cập nhật tự động sau khi giao dịch thành công. Vui lòng giữ nguyên nội dung chuyển khoản.</td>
+								</tr>
+								<tr>
+									<td><strong>Thanh toán khi nhận hàng (COD)</strong></td>
+									<td>Thanh toán tiền mặt trực tiếp cho nhân viên giao hàng sau khi nhận và kiểm tra ngoại quan sản phẩm.</td>
+									<td>Áp dụng cho đơn hàng giao tận nơi. Khách hàng được kiểm tra đúng mẫu mã, nguyên vẹn trước khi trả tiền.</td>
+								</tr>
+								<tr>
+									<td><strong>Thanh toán tại cửa hàng</strong></td>
+									<td>Thanh toán bằng tiền mặt hoặc quẹt thẻ trực tiếp tại quầy thu ngân TECHTWO.</td>
+									<td>Phù hợp khi khách đến trải nghiệm và nhận sản phẩm trực tiếp tại siêu thị.</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
 
-			<section class="policies__section" id="returns">
-				<h2>Chính sách đổi trả và hoàn tiền</h2>
-				<p>Yêu cầu đổi trả hoặc hoàn tiền được TECHTWO xem xét dựa trên tình trạng sản phẩm, thông tin đơn hàng và chính sách áp dụng của sản phẩm hoặc nhà sản xuất. Khách hàng vui lòng liên hệ và cung cấp mã đơn hàng cùng mô tả vấn đề để được hướng dẫn.</p>
-				<p>Vui lòng giữ sản phẩm, phụ kiện và thông tin mua hàng trong thời gian chờ hướng dẫn xử lý. Phương án đổi, trả hoặc hoàn tiền và thời gian thực hiện sẽ được thông báo sau khi yêu cầu được kiểm tra.</p>
-			</section>
+				<section class="policies__section" id="delivery">
+					<h2><span class="material-symbols-outlined">local_shipping</span> 4. Chính sách vận chuyển, giao nhận và lắp đặt</h2>
+					<ul class="policies__list">
+						<li><strong>Thời gian giao hàng:</strong> Khu vực nội thành và lân cận từ <strong>2 – 24 giờ</strong>; các tỉnh/thành khác từ <strong>2 – 5 ngày làm việc</strong> tùy tuyến vận chuyển.</li>
+						<li><strong>Hỗ trợ lắp đặt miễn phí:</strong> Miễn phí công giao nhận và lắp đặt tiêu chuẩn đối với các thiết bị điện máy – điện lạnh (Máy lạnh, Máy giặt, Máy sấy, Tủ lạnh, Tivi, Bếp từ).</li>
+						<li><strong>Chi phí vật tư phát sinh (nếu có):</strong> Đối với các hạng mục cần vật tư ngoài chuẩn (ống đồng máy lạnh, dây nguồn tải lớn, aptomat/CB, giá treo tường), kỹ thuật viên sẽ báo giá công khai (tham chiếu mức phát sinh thông thường từ 500.000đ tùy thực tế công trình) và chỉ thi công khi khách hàng đồng ý.</li>
+						<li><strong>Quy tắc đồng kiểm:</strong> Quý khách vui lòng kiểm tra tem niêm phong, đúng model, đầy đủ phụ kiện và tình trạng vỏ máy ngay lúc nhận hàng. Nếu phát hiện trầy xước, móp méo hoặc giao sai mẫu, hãy từ chối nhận và báo ngay cho TECHTWO.</li>
+					</ul>
+				</section>
 
-			<section class="policies__section" id="warranty">
-				<h2>Chính sách bảo hành</h2>
-				<p>Thời hạn và điều kiện bảo hành được áp dụng theo thông tin của từng sản phẩm, phiếu bảo hành hoặc chính sách của nhà sản xuất. Khách hàng có thể gửi yêu cầu tại mục <a href="/account/warranty-claim">Yêu cầu bảo hành</a> và cung cấp thông tin đơn hàng, sản phẩm để được hỗ trợ.</p>
-			</section>
+				<section class="policies__section" id="returns">
+					<h2><span class="material-symbols-outlined">cached</span> 5. Chính sách đổi trả 1-đổi-1 và hoàn tiền</h2>
+					<div class="policies__table-wrap">
+						<table class="policies__table">
+							<thead>
+								<tr>
+									<th>Trường hợp áp dụng</th>
+									<th>Thời hạn</th>
+									<th>Quyền lợi khách hàng</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td><strong>Lỗi kỹ thuật từ nhà sản xuất</strong></td>
+									<td><strong>30 ngày đầu</strong> (miễn phí tháng đầu)</td>
+									<td>Đổi mới <strong>1-đổi-1</strong> sản phẩm cùng model hoặc hoàn tiền 100% nếu hết hàng.</td>
+								</tr>
+								<tr>
+									<td><strong>Giao sai mẫu, thiếu phụ kiện, hư hỏng do vận chuyển</strong></td>
+									<td>Ngay lúc nhận hàng / trong 48h</td>
+									<td>TECHTWO thu hồi và đổi sản phẩm đúng/nguyên vẹn hoàn toàn miễn phí.</td>
+								</tr>
+								<tr>
+									<td><strong>Hoàn tiền đơn đã thanh toán online</strong></td>
+									<td>1 – 3 ngày làm việc</td>
+									<td>Hoàn tiền qua chuyển khoản ngân hàng sau khi xác nhận hủy/thu hồi hợp lệ.</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<p><strong>Điều kiện đổi trả:</strong> Sản phẩm không bị rơi vỡ, trầy xước nặng do tác động ngoại lực, không vào nước hoặc tự ý tháo mở tem bảo hành; giữ đầy đủ hộp, phụ kiện, sách hướng dẫn và quà tặng kèm (nếu có).</p>
+				</section>
 
-			<section class="policies__section" id="privacy-support">
-				<h2>Bảo mật thông tin và hỗ trợ khách hàng</h2>
-				<p>Thông tin khách hàng được tiếp nhận và sử dụng để hỗ trợ đặt hàng, giao nhận và chăm sóc khách hàng theo <a href="/privacy-policy">Chính sách bảo mật</a>. Vui lòng không chia sẻ mật khẩu hoặc thông tin thanh toán nhạy cảm qua các kênh hỗ trợ.</p>
-				<p>Khi cần hỗ trợ, vui lòng liên hệ qua email <a href="mailto:kienmai2111@gmail.com">kienmai2111@gmail.com</a> hoặc số điện thoại 1900 123 789. Nếu có, hãy chuẩn bị mã đơn hàng để TECHTWO kiểm tra nhanh hơn.</p>
-			</section>
+				<section class="policies__section" id="warranty">
+					<h2><span class="material-symbols-outlined">verified_user</span> 6. Chính sách bảo hành chính hãng</h2>
+					<ul class="policies__list">
+						<li><strong>Thời hạn bảo hành:</strong> Áp dụng từ <strong>12 đến 36 tháng</strong> tùy sản phẩm và chính sách của hãng sản xuất (hiển thị rõ trong bảng Thông số kỹ thuật của từng sản phẩm).</li>
+						<li><strong>Bảo hành tận nhà:</strong> Hỗ trợ tiếp nhận và điều phối kỹ thuật viên đến tận nhà kiểm tra đối với các thiết bị cồng kềnh (Máy lạnh, Tủ lạnh, Máy giặt, Máy sấy, Tivi màn hình lớn).</li>
+						<li><strong>Trường hợp từ chối bảo hành:</strong> Hết thời hạn bảo hành; hư hỏng do thiên tai, hỏa hoạn, nguồn điện không ổn định, côn trùng xâm nhập hoặc sử dụng sai hướng dẫn kỹ thuật của nhà sản xuất.</li>
+						<li><strong>Gửi yêu cầu bảo hành trực tuyến:</strong> Khách hàng có thể tạo yêu cầu nhanh tại mục <a href="/account/warranty-claim">Yêu cầu bảo hành</a> kèm mã đơn hàng và mô tả tình trạng để bộ phận kỹ thuật tiếp nhận.</li>
+					</ul>
+				</section>
+
+				<section class="policies__section" id="privacy-support">
+					<h2><span class="material-symbols-outlined">support_agent</span> 7. Bảo mật thông tin và hỗ trợ khách hàng</h2>
+					<p>TECHTWO cam kết bảo mật tuyệt đối thông tin cá nhân và lịch sử giao dịch của khách hàng theo <a href="/privacy-policy">Chính sách bảo mật</a>. Không chia sẻ mật khẩu hoặc thông tin thanh toán nhạy cảm qua các kênh chat công khai.</p>
+					<div class="policies__support-box">
+						<div>
+							<strong>Tổng đài tư vấn &amp; khiếu nại (7:30 – 22:00)</strong>
+							<p>Hotline: <a href="tel:1900123789">1900 123 789</a></p>
+						</div>
+						<div>
+							<strong>Email chăm sóc khách hàng</strong>
+							<p><a href="mailto:kienmai2111@gmail.com">kienmai2111@gmail.com</a></p>
+						</div>
+						<div>
+							<strong>Địa chỉ showroom</strong>
+							<p>Phường Ea Kao, tỉnh Đắk Lắk</p>
+						</div>
+					</div>
+				</section>
+			</div>
 		</div>
 	</main>
 
+	<%- include('../../components/scrollup') %>
 	<%- include('../../partials/footer') %>
+	<%- include('../../partials/app-bar') %>
+
+	<script src="/scripts/components/scrollup.js"></script>
+	<script src="/scripts/partials/header.js?v=20261207"></script>
 </body>
 
 </html>
